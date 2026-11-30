@@ -112,6 +112,44 @@ svg .edge.sel line{stroke:var(--or)}
 .rub input[type=range]{width:140px}
 .nota{font-size:34px;font-weight:800;color:var(--bl2)}
 #report{display:none}
+#pres{position:fixed;inset:0;background:#0E141B;z-index:60;display:flex;flex-direction:column}
+#pres[hidden]{display:none}
+#pres .pwrap{flex:1;position:relative;overflow:hidden;touch-action:pan-y}
+#pres .pwrap>.stage{position:absolute;left:50%;top:50%;transform-origin:center center}
+.stage{width:1600px;height:900px;background:var(--paper);color:var(--ink);padding:64px 84px;display:flex;flex-direction:column;gap:24px;overflow:hidden;font-family:Inter,system-ui,Arial,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.stage.dk{background:var(--ink);color:#F4F2ED}
+.stage p,.stage h4{margin:0}
+.stage .tag{font-size:18px;padding:4px 12px}
+.stage .sk{font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--or2);margin:0}
+.stage.dk .sk{color:#F29A5C}
+.stage .sh{font-size:50px;font-weight:700;line-height:1.1;margin:0}
+.stage .sp{font-size:26px;line-height:1.4;margin:0}
+.stage .smu{font-size:22px;line-height:1.4;color:var(--mut);margin:0}
+.stage.dk .smu{color:#B8C3CF}
+.stage .bar{width:140px;height:8px;background:var(--or)}
+.stage .sg2{display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;min-height:0}
+.stage .scard{background:var(--card);border-radius:14px;padding:24px 28px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.stage .scard.b{background:var(--soft)}
+.stage .scard h4{margin:0;font-size:24px;color:var(--or2)}
+.stage table{border-collapse:collapse;width:100%}
+.stage th,.stage td{font-size:21px;line-height:1.3;padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.stage th{background:var(--ink);color:#F4F2ED}
+.stage .smap{flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.stage .smap svg{width:100%;height:100%}
+.stage .npr{font-size:22px}
+.stage .bign{font-size:96px;font-weight:800;line-height:1;color:var(--or2)}
+.stage .pill{display:inline-block;border-radius:999px;padding:4px 14px;font-size:20px;font-weight:700;background:var(--ink);color:#F4F2ED}
+#pres .pbar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#1C2530;color:#F4F2ED;flex-wrap:wrap}
+#pres .pbar button{background:#26313E;color:#F4F2ED;border-color:#3A4757}
+#pres .pbar .grow{flex:1;font-size:14px;opacity:.85;min-width:120px}
+#pres .peval{position:absolute;right:12px;top:12px;bottom:12px;width:400px;max-width:calc(100% - 24px);background:var(--card);color:var(--ink);border-radius:12px;overflow:auto;padding:14px 16px;z-index:3;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#pres .peval[hidden]{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.thumb{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:#fff}
+.thumb>.stage{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:none;pointer-events:none}
+.thumb .tn{position:absolute;left:6px;bottom:6px;background:rgba(28,37,48,.85);color:#fff;font-size:12px;border-radius:6px;padding:2px 7px}
+.prub td{vertical-align:middle}
+.prub input[type=range]{width:120px}
 .crumbs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:14px}
 .crumbs button{padding:4px 10px;font-size:13px}
 .crumbs .cur{font-weight:800}
@@ -186,6 +224,7 @@ svg .edge.sel line{stroke:var(--or)}
 <div id="teacher" hidden></div>
 <div id="modal" hidden></div>
 <div id="report"></div>
+<div id="pres" hidden></div>
 <script>
 /* QRCode for JavaScript · Copyright (c) 2009 Kazuhiko Arase · Licencia MIT (vía qrcode-terminal) */
 const QRLIB=(function(){const QM={},QC={};function req(n){n=n.replace(/\.js$/,'');if(QC[n])return QC[n].exports;const m={exports:{}};QC[n]=m;QM[n](m,m.exports,req);return m.exports;}
@@ -1453,7 +1492,7 @@ return {QRCode:req('./index'),L:req('./QRErrorCorrectLevel')};})();
    Una sola página, sin registro y sin servidor: todo se guarda en el
    navegador. Licencia MIT.
    ============================================================ */
-const VERSION = '1.4';
+const VERSION = '1.5';
 const KEY = 'amfe-mant-v1', TKEY = 'amfe-mant-profe-v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1468,6 +1507,7 @@ const STEPS = [
   ['criticos', '3 · Pasos críticos'],
   ['amfe', '4–7 · Análisis AMFE'],
   ['acciones', '8 · Acciones'],
+  ['presentacion', 'Presentación'],
   ['entrega', 'Resumen y entrega']
 ];
 const NODE_TYPES = {
@@ -1637,6 +1677,8 @@ function ejemploEstampacion() {
   };
   const PV = {x4: 'Rellenado del depósito al inicio de turno', x5: 'Limpieza de rodillos semanal', x7: 'Engrase de las barras transfer', x11: 'Sustitución de punzones cuando se rompen'};
   D.fallos.forEach(f => { f.efectos = (EF[f.id] || [['', f.efecto, f.G]]).map(([p, t, g]) => mkEf(p, t, g)); syncEf(f); if (PV[f.id]) f.prev = PV[f.id]; });
+  D.meta.conclusiones = 'El fallo con más NPR (la lubricadora) no es el más grave: pesa que ocurre a menudo y casi no se detecta\nMejorar la detección con sensores baja mucho el riesgo con poca inversión\nLa protección contra sobrecarga tiene gravedad 10: aunque su NPR sea bajo, la revisaremos igualmente';
+  D.meta.dificultad = 'Valorar la ocurrencia del retal atascado sin histórico: dudamos entre 4 y 6\nDecidir qué perspectiva pesaba más en la lubricadora: calidad o coste';
   D.fallos.find(f => f.id === 'x1').estado = 'En curso'; D.fallos.find(f => f.id === 'x3').estado = 'Hecha';
   return D;
 }
@@ -1652,7 +1694,7 @@ function plantilla(caso) {
   return {nodes: top, edges: chain(top)};
 }
 function blank() {
-  return {v: 1, app: 'amfe-mantenimiento', meta: {grupo: '', alumnos: '', curso: '', caso: '', casoTitulo: '', casoDesc: '', umbral: 100, creado: new Date().toISOString(), actualizado: ''}, mapa: {nodes: [], edges: []}, equipo: [], fallos: []};
+  return {v: 1, app: 'amfe-mantenimiento', meta: {grupo: '', alumnos: '', curso: '', caso: '', casoTitulo: '', casoDesc: '', umbral: 100, creado: new Date().toISOString(), actualizado: '', conclusiones: '', dificultad: ''}, mapa: {nodes: [], edges: []}, equipo: [], fallos: []};
 }
 function newFallo(paso = '') { return {id: uid(), paso, modo: '', efecto: '', G: null, efectos: [mkEf()], causa: '', O: null, prev: '', control: '', D: null, accion: '', tipo: '', resp: '', fecha: '', estado: '', G2: null, O2: null, D2: null}; }
 
@@ -1753,7 +1795,7 @@ function spell(root = document) { $$('textarea, input:not([type]), input[type=te
 new MutationObserver(() => spell()).observe(document.documentElement, {childList: true, subtree: true});
 function render() {
   renderWho(); renderSteps();
-  const f = {inicio: rInicio, mapa: rMapa, equipo: rEquipo, criticos: rCriticos, amfe: rAmfe, acciones: rAcciones, entrega: rEntrega}[step];
+  const f = {inicio: rInicio, mapa: rMapa, equipo: rEquipo, criticos: rCriticos, amfe: rAmfe, acciones: rAcciones, presentacion: rPresentacion, entrega: rEntrega}[step];
   $('#main').innerHTML = ''; f($('#main'));
 }
 const nav = (prev, next) => `<div class="row" style="justify-content:space-between;margin-top:18px">${prev ? `<button data-go="${prev}">← Anterior</button>` : '<span></span>'}${next ? `<button class="pri" data-go="${next}">Siguiente →</button>` : ''}</div>`;
@@ -2145,7 +2187,7 @@ function rAcciones(el) {
         <div><label>G (2)</label>${selGOD('G', f.G2, 'G2')}</div><div><label>O (2)</label>${selGOD('O', f.O2, 'O2')}</div><div><label>D (2)</label>${selGOD('D', f.D2, 'D2')}</div>
       </div><div class="lint" data-lint>${lintHtml(f, U)}</div></div>`; }).join('') || '<div class="hint">Todavía no hay fallos. Añadidlos en el análisis AMFE.</div>'}</div>
   <div class="min" style="margin-top:14px"><b>Mínimo:</b><ul><li>Una acción para cada NPR ≥ ${U}, con <b>responsable y fecha</b>.</li><li>Nuevo G, O y D y un <b>NPR (2) más bajo</b> que el inicial. La gravedad no suele cambiar: lo que baja es la ocurrencia o mejora la detección.</li></ul></div>
-  ${nav('amfe', 'entrega')}`;
+  ${nav('amfe', 'presentacion')}`;
   $$('.fallo', el).forEach(card => { const f = S.fallos.find(x => x.id === card.dataset.fid);
     const upd = () => { $('[data-npr2]', card).innerHTML = nprBadge(npr2(f), U, 'NPR(2)'); $('[data-red]', card).textContent = redTxt(npr(f), npr2(f)); };
     $$('[data-f]', card).forEach(i => i.oninput = i.onchange = e => { const k = e.target.dataset.f; f[k] = ['G2','O2','D2'].includes(k) ? num(e.target.value) : e.target.value; save(); $('[data-lint]', card).innerHTML = lintHtml(f, U);
@@ -2207,7 +2249,7 @@ function rEntrega(el) {
     <div class="row"><button class="acc" id="bDl">⬇ Descargar informe de entrega</button><button id="bCopy">⧉ Copiar código de entrega</button><button id="bJson" title="Solo los datos, sin informe">Datos (.json)</button></div>
     <p class="small muted">El informe se abre con doble clic en cualquier navegador, se puede imprimir y lleva dentro todos los datos: para seguir en otro ordenador, en Inicio pulsad «Abrir informe guardado».</p>
   </div>
-  ${nav('acciones', null)}`;
+  ${nav('presentacion', null)}`;
   $('#bDl').onclick = () => saveReport(S);
   $('#bJson').onclick = () => download(fileName(S), JSON.stringify(S, null, 1), 'application/json');
   $('#bCopy').onclick = async () => { const c = await encode(S); copyText(c); toast('Código copiado (' + c.length + ' caracteres)'); };
@@ -2236,7 +2278,9 @@ function reportHTML(d, ev) {
   ${F.map((f, i) => `<tr><td>${i + 1}</td><td>${esc(f.accion) || '<i>—</i>'}</td><td>${esc(f.tipo)}</td><td>${esc(f.resp)}</td><td>${f.fecha ? new Date(f.fecha).toLocaleDateString('es-ES') : ''}</td><td>${esc(f.estado || '')}</td><td>${f.G2 ?? ''}</td><td>${f.O2 ?? ''}</td><td>${f.D2 ?? ''}</td><td>${npr(f) ?? ''}</td><td>${npr2(f) ?? ''}</td></tr>`).join('')}</table>
   <div class="pb" style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:12px"><div><h2 style="font-size:13pt;margin:0 0 6px">NPR antes y después</h2>${chartSVG(d)}<h2 style="font-size:13pt;margin:10px 0 6px">Matriz G × O</h2><div style="max-width:360px">${matrixHTML(d)}</div></div><div><h2 style="font-size:13pt;margin:0 0 6px">Mínimos</h2>${checksHTML(d)}</div></div>`;
   if (ev) { const r = rubricRows(d, ev);
-    h += `<h2 class="pb" style="font-size:13pt;margin:12px 0 6px">Evaluación del profesor</h2><table><tr><th>Criterio</th><th>Peso</th><th>Nota (0–10)</th><th>Comentario</th></tr>${r.rows.map(x => `<tr><td>${esc(x.t)}</td><td>${x.w} %</td><td><b>${fmt(x.v)}</b></td><td>${esc(x.c)}</td></tr>`).join('')}</table>
+    const mix = T.mix || MIX_DEF;
+    h += `<h2 class="pb" style="font-size:13pt;margin:12px 0 6px">Evaluación del profesor · Trabajo escrito</h2><table><tr><th>Criterio</th><th>Peso</th><th>Nota (0–10)</th><th>Comentario</th></tr>${r.rows.map(x => `<tr><td>${esc(x.t)}</td><td>${x.w} %</td><td><b>${fmt(x.v)}</b></td><td>${esc(x.c)}</td></tr>`).join('')}</table><p><b>Nota del trabajo escrito: ${fmt(r.calc)}</b></p>
+    ${r.expo != null ? `<h2 style="font-size:13pt;margin:12px 0 6px">Exposición</h2><table><tr><th>Criterio</th><th>Peso</th><th>Nota (0–10)</th><th>Comentario</th></tr>${r.prows.map(x => `<tr><td>${esc(x.t)}</td><td>${x.w} %</td><td><b>${x.v == null ? '—' : fmt(x.v)}</b></td><td>${esc(x.c)}</td></tr>`).join('')}</table><p><b>Nota de la exposición: ${fmt(r.expo)}</b> · Peso: trabajo escrito ${mix.escrito} %, exposición ${mix.expo} %</p>` : ''}
     <p style="font-size:16pt;margin:10px 0"><b>Nota final: ${fmt(r.total)}</b></p>${ev.general ? `<p><b>Comentario general:</b> ${esc(ev.general)}</p>` : ''}`; }
   return h + '</div>';
 }
@@ -2306,6 +2350,14 @@ const RUBRIC = [
   {k: 'npr', t: '7 · NPR y decisión', w: 10, q: 'NPR correctos, priorización y comentario de los fallos de seguridad'},
   {k: 'acciones', t: '8 · Acciones y nuevo NPR', w: 15, q: 'Acciones eficaces, responsable y fecha, NPR(2) realista'}
 ];
+const PRUBRIC = [
+  {k: 'estructura', t: 'Estructura y claridad', w: 25, q: 'Siguen un orden: caso, mapa, fallos principales, acciones y conclusiones'},
+  {k: 'dominio', t: 'Dominio y justificación', w: 30, q: 'Explican por qué cada G, O y D y defienden sus decisiones'},
+  {k: 'preguntas', t: 'Respuesta a preguntas', w: 20, q: 'Responden con criterio a las preguntas del profesor y de la clase'},
+  {k: 'tiempo', t: 'Ajuste al tiempo', w: 10, q: 'Dentro de los minutos acordados'},
+  {k: 'participa', t: 'Participación del equipo', w: 15, q: 'Intervienen todos los miembros del grupo'}
+];
+const MIX_DEF = {escrito: 70, expo: 30};
 let T = loadT(), tSel = null;
 function loadT() { try { return JSON.parse(localStorage.getItem(TKEY)) || {entregas: {}, evals: {}, weights: null}; } catch (e) { return {entregas: {}, evals: {}, weights: null}; } }
 function saveT() { try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch (e) { toast('No se puede guardar: el navegador no deja más espacio'); } }
@@ -2315,12 +2367,17 @@ function suggested(d) { const c = Object.fromEntries(checks(d).map(x => [x.k, x.
 function rubricRows(d, ev) {
   const sug = suggested(d), W = weights();
   const rows = W.map(r => ({t: r.t, w: r.w, v: ev && ev.scores && ev.scores[r.k] != null ? ev.scores[r.k] : sug[r.k], c: ev && ev.comments ? ev.comments[r.k] || '' : '', k: r.k, q: r.q, sug: sug[r.k]}));
-  const sw = rows.reduce((a, r) => a + r.w, 0) || 1; const total = rows.reduce((a, r) => a + r.w * r.v, 0) / sw;
-  return {rows, total: ev && ev.final != null && ev.final !== '' ? +ev.final : total, calc: total};
+  const sw = rows.reduce((a, r) => a + r.w, 0) || 1; const calc = rows.reduce((a, r) => a + r.w * r.v, 0) / sw;
+  const prows = PRUBRIC.map(r => ({...r, v: ev && ev.pscores && ev.pscores[r.k] != null ? ev.pscores[r.k] : null, c: ev && ev.pcomments ? ev.pcomments[r.k] || '' : ''}));
+  const sc = prows.filter(r => r.v != null), psw = sc.reduce((a, r) => a + r.w, 0);
+  const expo = psw ? sc.reduce((a, r) => a + r.w * r.v, 0) / psw : null;
+  const mix = (T && T.mix) || MIX_DEF, mixed = expo == null ? calc : (calc * mix.escrito + expo * mix.expo) / ((mix.escrito + mix.expo) || 1);
+  return {rows, prows, calc, expo, mixed, total: ev && ev.final != null && ev.final !== '' ? +ev.final : mixed};
 }
+let lastAddId = null;
 async function addEntrega(d, origen) {
   d = normalize(d); const id = hash(JSON.stringify(d.meta.grupo + d.meta.alumnos + d.meta.caso + d.meta.creado));
-  const prev = T.entregas[id]; T.entregas[id] = {data: d, origen, recibido: new Date().toISOString()};
+  const prev = T.entregas[id]; T.entregas[id] = {data: d, origen, recibido: new Date().toISOString()}; lastAddId = id;
   saveT(); return prev ? 'actualizada' : 'nueva';
 }
 function openTeacher() { $('#teacher').hidden = false; document.body.style.overflow = 'hidden'; rTeacher(); }
@@ -2333,14 +2390,14 @@ function rTeacher() {
   <div class="tmain">
     <div class="grid2">
       <div class="drop card" id="drop"><h3>Importar entregas</h3><p class="small">Arrastra aquí los <b>informes .html</b> (o archivos <b>.amfe.json</b>) que los alumnos han subido a Classroom (puedes soltar varios a la vez) o</p><button class="pri" id="tFiles">Elegir archivos…</button></div>
-      <div class="card stack"><h3>Pegar códigos de entrega</h3><textarea id="tCodes" rows="4" placeholder="Pega uno o varios códigos AMFE1…, uno por línea"></textarea><div class="row"><button id="tAddCodes">Importar códigos</button></div></div>
+      <div class="card stack"><h3>Pegar códigos de entrega</h3><textarea id="tCodes" rows="4" placeholder="Pega uno o varios códigos AMFE1…, uno por línea"></textarea><div class="row"><button id="tAddCodes">Importar códigos</button><button class="acc" id="tPresCode" title="Importa el primer código y abre su presentación">▶ Importar y presentar</button></div></div>
     </div>
     ${list.length ? (() => { const notas = list.map(([id, e]) => rubricRows(e.data, T.evals[id]).total), ev = list.filter(([id]) => T.evals[id] && T.evals[id].done).length; return `<div class="kpis"><div class="kpi"><div class="v">${list.length}</div><div class="l">Entregas</div></div><div class="kpi"><div class="v">${ev} / ${list.length}</div><div class="l">Evaluadas</div></div><div class="kpi"><div class="v">${fmt(notas.reduce((a, b) => a + b, 0) / notas.length)}</div><div class="l">Nota media</div></div><div class="kpi"><div class="v">${fmt(Math.min(...notas))} – ${fmt(Math.max(...notas))}</div><div class="l">Mínima – máxima</div></div></div>`; })() : ''}
     <div class="card stack"><div class="row" style="justify-content:space-between"><h3>Entregas (${list.length})</h3>
-      <div class="row"><button class="acc" id="tShare">Compartir con la clase (QR)</button><button id="tW">Pesos de la rúbrica</button><button id="tCsv">⬇ Notas en CSV</button><button id="tBak">⬇ Copia de seguridad</button><button id="tRes">Restaurar copia</button><button class="danger" id="tClr">Vaciar</button></div></div>
+      <div class="row"><button class="acc" id="tShare">Compartir con la clase (QR)</button><button id="tW">Pesos de la nota</button><button id="tCsv">⬇ Notas en CSV</button><button id="tBak">⬇ Copia de seguridad</button><button id="tRes">Restaurar copia</button><button class="danger" id="tClr">Vaciar</button></div></div>
       ${list.length ? `<table><tr><th>Grupo</th><th>Alumnos</th><th>Caso</th><th>Fallos</th><th>Mínimos</th><th>NPR máx. antes → después</th><th>Nota</th><th>Estado</th><th></th></tr>
       ${list.map(([id, e]) => { const d = e.data, ck = checks(d), k = kpis(d), ev = T.evals[id], r = rubricRows(d, ev);
-        return `<tr><td><b>${esc(d.meta.grupo || '—')}</b></td><td class="small">${esc(d.meta.alumnos.split('\n').filter(Boolean).join(', '))}</td><td class="small">${esc(d.meta.caso === 'libre' ? d.meta.casoTitulo : 'Caso ' + d.meta.caso)}</td><td>${d.fallos.length}</td><td>${ck.filter(c => c.s === 'ok').length}/8</td><td>${k.maxA} → ${k.maxB}</td><td><b>${ev ? fmt(r.total) : '<span class="muted">' + fmt(r.total) + ' (sugerida)</span>'}</b></td><td>${ev && ev.done ? '<span class="tag ok">Evaluada</span>' : '<span class="tag">Pendiente</span>'}</td><td><button data-open="${id}">Revisar</button> <button class="ghost danger" data-rm="${id}">✕</button></td></tr>`; }).join('')}</table>` : '<p class="muted">Todavía no hay entregas. Importa los archivos que los alumnos han subido a Classroom.</p>'}
+        return `<tr><td><b>${esc(d.meta.grupo || '—')}</b></td><td class="small">${esc(d.meta.alumnos.split('\n').filter(Boolean).join(', '))}</td><td class="small">${esc(d.meta.caso === 'libre' ? d.meta.casoTitulo : 'Caso ' + d.meta.caso)}</td><td>${d.fallos.length}</td><td>${ck.filter(c => c.s === 'ok').length}/8</td><td>${k.maxA} → ${k.maxB}</td><td><b>${ev ? fmt(r.total) : '<span class="muted">' + fmt(r.total) + ' (sugerida)</span>'}</b></td><td>${ev && ev.done ? '<span class="tag ok">Evaluada</span>' : '<span class="tag">Pendiente</span>'}</td><td style="white-space:nowrap"><button class="acc" data-pres="${id}" title="Proyectar la presentación del grupo">▶ Presentar</button> <button data-open="${id}">Revisar</button> <button class="ghost danger" data-rm="${id}">✕</button></td></tr>`; }).join('')}</table>` : '<p class="muted">Todavía no hay entregas. Importa los archivos que los alumnos han subido a Classroom.</p>'}
     </div>
     <div class="hint"><b>Cómo funciona.</b> Los alumnos descargan su archivo en «Resumen y entrega» y lo suben a una tarea de Classroom. Descarga todos los archivos de la tarea (Classroom los guarda en una carpeta de Drive) y suéltalos aquí. La nota sugerida sale de la comprobación automática de mínimos; ajústala con la rúbrica según la calidad de cada parte. Haz una copia de seguridad si vas a cambiar de ordenador.</div>
   </div>`;
@@ -2348,8 +2405,10 @@ function rTeacher() {
   const drop = $('#drop'); drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); importFiles([...e.dataTransfer.files]); };
   $('#tFiles').onclick = () => pickFiles(true, importFiles);
+  $('#tPresCode').onclick = async () => { const l = $('#tCodes').value.split(/\n+/).map(x => x.trim()).filter(Boolean)[0]; if (!l) return toast('Pega primero el código del grupo'); try { const d = await decode(l); if (d.app !== 'amfe-mantenimiento') throw 0; await addEntrega(d, 'código'); const id = lastAddId; rTeacher(); presentar(T.entregas[id].data, id); } catch (e) { toast('El código no es válido o está incompleto'); } };
   $('#tAddCodes').onclick = async () => { const lines = $('#tCodes').value.split(/\n+/).map(s => s.trim()).filter(Boolean); let ok = 0, bad = 0; for (const l of lines) { try { const d = await decode(l); if (d.app !== 'amfe-mantenimiento') throw 0; await addEntrega(d, 'código'); ok++; } catch (e) { bad++; } } toast(`${ok} importadas${bad ? ', ' + bad + ' con error' : ''}`); rTeacher(); };
   $$('[data-open]', t).forEach(b => b.onclick = () => { tSel = b.dataset.open; rTeacher(); t.scrollTop = 0; });
+  $$('[data-pres]', t).forEach(b => b.onclick = () => presentar(T.entregas[b.dataset.pres].data, b.dataset.pres));
   $$('[data-rm]', t).forEach(b => b.onclick = () => ask('¿Quitar esta entrega y su evaluación?', () => { delete T.entregas[b.dataset.rm]; delete T.evals[b.dataset.rm]; saveT(); rTeacher(); }));
   $('#tCsv').onclick = exportCSV;
   $('#tBak').onclick = () => download('AMFE_profesor_copia_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(T), 'application/json');
@@ -2361,17 +2420,19 @@ function rTeacher() {
 async function importFiles(files) { let ok = 0, upd = 0, bad = 0; for (const f of files) { try { const r = await addEntrega(await readEntrega(f), f.name); r === 'nueva' ? ok++ : upd++; } catch (e) { bad++; } } toast(`${ok} nuevas${upd ? ', ' + upd + ' actualizadas' : ''}${bad ? ', ' + bad + ' no válidas' : ''}`); rTeacher(); }
 function editWeights() {
   const W = weights();
-  modal(`<h3>Pesos de la rúbrica (%)</h3><table>${W.map(r => `<tr><td>${esc(r.t)}</td><td style="width:110px"><input type="number" min="0" max="100" data-w="${r.k}" value="${r.w}"></td></tr>`).join('')}</table><p class="small muted" id="wSum"></p><div class="row" style="justify-content:space-between"><button id="wRst">Valores por defecto</button><div class="row"><button data-close>Cancelar</button><button class="pri" id="wOk">Guardar</button></div></div>`, m => {
+  const mix = T.mix || MIX_DEF;
+  modal(`<h3>Pesos de la nota final (%)</h3><table><tr><td>Trabajo escrito (rúbrica de 8 criterios)</td><td style="width:110px"><input type="number" min="0" max="100" id="mxE" value="${mix.escrito}"></td></tr><tr><td>Exposición</td><td><input type="number" min="0" max="100" id="mxX" value="${mix.expo}"></td></tr></table><p class="small muted">Si un grupo no tiene la exposición evaluada, su nota es la del trabajo escrito.</p>
+  <h3 style="margin-top:12px">Pesos del trabajo escrito (%)</h3><table>${W.map(r => `<tr><td>${esc(r.t)}</td><td style="width:110px"><input type="number" min="0" max="100" data-w="${r.k}" value="${r.w}"></td></tr>`).join('')}</table><p class="small muted" id="wSum"></p><div class="row" style="justify-content:space-between"><button id="wRst">Valores por defecto</button><div class="row"><button data-close>Cancelar</button><button class="pri" id="wOk">Guardar</button></div></div>`, m => {
     const sum = () => { const s = $$('[data-w]', m).reduce((a, i) => a + (+i.value || 0), 0); $('#wSum', m).textContent = 'Suma: ' + s + ' % ' + (s === 100 ? '✓' : '(se normaliza al calcular)'); };
     $$('[data-w]', m).forEach(i => i.oninput = sum); sum();
-    $('#wRst', m).onclick = () => { T.weights = null; saveT(); closeModal(); rTeacher(); };
-    $('#wOk', m).onclick = () => { T.weights = Object.fromEntries($$('[data-w]', m).map(i => [i.dataset.w, +i.value || 0])); saveT(); closeModal(); rTeacher(); };
+    $('#wRst', m).onclick = () => { T.weights = null; T.mix = null; saveT(); closeModal(); rTeacher(); };
+    $('#wOk', m).onclick = () => { T.weights = Object.fromEntries($$('[data-w]', m).map(i => [i.dataset.w, +i.value || 0])); T.mix = {escrito: +$('#mxE', m).value || 0, expo: +$('#mxX', m).value || 0}; saveT(); closeModal(); rTeacher(); };
   });
 }
 function rTeacherDetail(t, id) {
   const e = T.entregas[id], d = e.data, U = d.meta.umbral || 100; const ev = T.evals[id] || (T.evals[id] = {scores: {}, comments: {}, general: '', final: null, done: false});
   const r = rubricRows(d, ev); const F = [...d.fallos].sort((a, b) => (npr(b) || 0) - (npr(a) || 0));
-  t.innerHTML = `<div class="tbar"><button id="tList">← Lista de entregas</button><b style="font-size:17px;flex:1">${esc(d.meta.grupo || 'Grupo')} · ${esc(d.meta.caso === 'libre' ? d.meta.casoTitulo : (CASOS[d.meta.caso] || {}).t || '')}</b><button id="tPrint">🖨 Informe con nota</button></div>
+  t.innerHTML = `<div class="tbar"><button id="tList">← Lista de entregas</button><b style="font-size:17px;flex:1">${esc(d.meta.grupo || 'Grupo')} · ${esc(d.meta.caso === 'libre' ? d.meta.casoTitulo : (CASOS[d.meta.caso] || {}).t || '')}</b><button class="acc" id="tPres">▶ Presentar</button><button id="tPrint">🖨 Informe con nota</button></div>
   <div class="tmain">
     <div class="card"><b>Alumnos:</b> ${esc(d.meta.alumnos.split('\n').filter(Boolean).join(', ') || '—')} · <b>Curso:</b> ${esc(d.meta.curso || '—')} · <b>Umbral:</b> ${U} · <b>Archivo:</b> ${esc(e.origen)} · <b>Modificado:</b> ${d.meta.actualizado ? new Date(d.meta.actualizado).toLocaleString('es-ES') : '—'}</div>
     <div class="grid2" style="align-items:start"><div class="card stack"><h3>1 · Mapa del proceso</h3>${mapsBlock(d, 260)}</div>
@@ -2381,14 +2442,19 @@ function rTeacherDetail(t, id) {
     <div class="card"><h3>4–7 · Análisis AMFE y 8 · Acciones</h3><div style="overflow-x:auto"><table><tr><th>Paso</th><th>Modo de fallo</th><th>Efecto</th><th>G</th><th>Causa</th><th>O</th><th>Control</th><th>D</th><th>NPR</th><th>Acción</th><th>Resp. · fecha</th><th>NPR(2)</th></tr>
       ${F.map(f => `<tr><td>${esc(nodeName(d, f.paso))}</td><td>${esc(f.modo)}</td><td>${efHtml(f)}</td><td>${f.G ?? ''}</td><td>${esc(f.causa)}</td><td>${f.O ?? ''}</td><td>${ctrlHtml(f)}</td><td>${f.D ?? ''}</td><td>${nprBadge(npr(f), U, '')}${f.G >= 9 ? '<br><span class="tag warn">⚠</span>' : ''}</td><td>${esc(f.accion)}${f.tipo ? `<div class="small muted">${esc(f.tipo)}</div>` : ''}</td><td class="small">${esc(f.resp)}${f.fecha ? '<br>' + new Date(f.fecha).toLocaleDateString('es-ES') : ''}${f.estado ? '<br>' + esc(f.estado) : ''}</td><td>${npr2(f) != null ? nprBadge(npr2(f), U, '') : ''}</td></tr>`).join('')}</table></div></div>
     <div class="grid2" style="align-items:start"><div class="card"><h3>NPR antes y después</h3>${chartSVG(d)}</div><div class="card"><h3>Matriz G × O</h3>${matrixHTML(d)}${lintAll(d).length ? `<h3 style="margin-top:12px">Avisos automáticos</h3>${lintAll(d).map(x => `<div class="lint" style="margin-top:6px"><b>${esc(x.f.modo || 'Fallo')}</b>${x.w.map(w => `<div>⚠ ${esc(w)}</div>`).join('')}</div>`).join('')}` : ''}</div></div>
-    <div class="card stack"><div class="row" style="justify-content:space-between"><h3>Evaluación</h3><div class="row"><span>Nota calculada: <b id="tCalc">${fmt(r.calc)}</b></span><span class="nota" id="tTot">${fmt(r.total)}</span></div></div>
+    <div class="card stack"><div class="row" style="justify-content:space-between"><h3>Evaluación</h3><div class="row"><span>Trabajo escrito: <b id="tCalc">${fmt(r.calc)}</b></span><span>Exposición: <b id="tExpo">${r.expo == null ? '—' : fmt(r.expo)}</b></span><span class="nota" id="tTot">${fmt(r.total)}</span></div></div>
+      <h3 style="margin:4px 0 0;font-size:16px">Trabajo escrito</h3>
       <table class="rub"><tr><th>Criterio</th><th>Qué mirar</th><th>Peso</th><th>Sugerida</th><th>Nota (0–10)</th><th>Comentario</th></tr>
       ${r.rows.map(x => `<tr><td><b>${esc(x.t)}</b></td><td class="small">${esc(x.q)}</td><td>${x.w} %</td><td>${x.sug}</td><td><div class="row" style="flex-wrap:nowrap"><input type="range" min="0" max="10" step="0.5" data-s="${x.k}" value="${x.v}"><input type="number" min="0" max="10" step="0.5" data-n="${x.k}" value="${x.v}"></div></td><td><input data-c="${x.k}" value="${esc(x.c)}" placeholder="Opcional"></td></tr>`).join('')}</table>
+      <h3 style="margin:8px 0 0;font-size:16px">Exposición <span class="small muted" style="font-weight:400">· también se puede puntuar mientras presentan, con «▶ Presentar» › «Evaluar»</span></h3>
+      <div id="tExpoBox">${expoRubricHTML(ev)}</div>
       <div class="grid2"><div><label>Comentario general para el grupo</label><textarea id="tGen" rows="3">${esc(ev.general)}</textarea></div>
       <div class="stack"><div><label>Nota final (déjala vacía para usar la calculada)</label><input id="tFin" type="number" min="0" max="10" step="0.1" value="${ev.final ?? ''}"></div><label class="chk"><input type="checkbox" id="tDone" ${ev.done ? 'checked' : ''}> Marcar como evaluada</label></div></div>
     </div>
   </div>`;
-  const refresh = () => { const rr = rubricRows(d, ev); $('#tCalc').textContent = fmt(rr.calc); $('#tTot').textContent = fmt(rr.total); saveT(); };
+  const refresh = () => { const rr = rubricRows(d, ev); $('#tCalc').textContent = fmt(rr.calc); $('#tExpo').textContent = rr.expo == null ? '—' : fmt(rr.expo); $('#tTot').textContent = fmt(rr.total); saveT(); };
+  bindExpo($('#tExpoBox'), ev, refresh);
+  $('#tPres').onclick = () => presentar(d, id);
   $$('[data-s]', t).forEach(i => i.oninput = e => { ev.scores[i.dataset.s] = +e.target.value; $(`[data-n="${i.dataset.s}"]`, t).value = e.target.value; refresh(); });
   $$('[data-n]', t).forEach(i => i.oninput = e => { const v = Math.max(0, Math.min(10, +e.target.value || 0)); ev.scores[i.dataset.n] = v; $(`[data-s="${i.dataset.n}"]`, t).value = v; refresh(); });
   $$('[data-c]', t).forEach(i => i.oninput = e => { ev.comments[i.dataset.c] = e.target.value; saveT(); });
@@ -2398,6 +2464,114 @@ function rTeacherDetail(t, id) {
   $('#tList').onclick = () => { tSel = null; rTeacher(); };
   $('#tPrint').onclick = () => printReport(d, ev);
 }
+/* ---------- Presentación automática ---------- */
+const caseTitle = d => d.meta.caso === 'libre' ? d.meta.casoTitulo : (CASOS[d.meta.caso] || {}).t || '';
+const caseDesc = d => d.meta.caso === 'libre' ? d.meta.casoDesc : (CASOS[d.meta.caso] || {}).d || '';
+function presSlides(d) {
+  const U = d.meta.umbral || 100, m = d.meta, F = [...d.fallos].filter(f => f.modo.trim()).sort((a, b) => (npr(b) || 0) - (npr(a) || 0));
+  const al = (m.alumnos || '').split('\n').map(x => x.trim()).filter(Boolean), S2 = [];
+  const add = (t, h, dk) => S2.push({t, h: `<div class="stage${dk ? ' dk' : ''}">${h}</div>`});
+  add('Portada', `<div style="flex:1"></div><p class="sk">Análisis Modal de Fallos y Efectos (AMFE)</p><p class="sh" style="font-size:72px">${esc(caseTitle(d) || 'Nuestro AMFE')}</p><div class="bar"></div>
+    <p class="sp">${esc(m.grupo || 'Grupo')}${al.length ? ' · ' + esc(al.join(', ')) : ''}</p><p class="smu">${esc([m.curso, new Date().toLocaleDateString('es-ES')].filter(Boolean).join(' · '))}</p>`, true);
+  const crit = allNodes(d).map(x => x.n).filter(n => n.critico);
+  add('El caso y el equipo', `<p class="sk">El caso</p><p class="sh">Qué hemos analizado</p><div class="sg2"><div class="scard"><h4>El caso</h4><p class="sp" style="font-size:24px">${esc(caseDesc(d) || 'Sin descripción')}</p></div>
+    <div class="scard b"><h4>El equipo</h4>${d.equipo.filter(x => x.nombre).map(x => `<p class="sp" style="font-size:24px"><b>${esc(x.nombre)}</b> · ${esc(x.rol)}</p>`).join('') || '<p class="smu">Sin equipo definido</p>'}</div></div>`);
+  add('Mapa del proceso', `<p class="sk">1 · Mapa del proceso</p><p class="sh">Del principio al final del proceso</p><div class="smap">${mapSVG(d.mapa, false)}</div><p class="smu">! paso crítico · EA equipo analizado · ⊞ tiene mapa de detalle</p>`);
+  walk(d.mapa, (n, path) => { if (n.sub && n.sub.nodes.length) add('Detalle: ' + n.label, `<p class="sk">1 · Mapa de detalle</p><p class="sh">${esc(path.map(p => p.label).concat(n.label).join(' › '))}</p><div class="smap">${mapSVG(n.sub, false)}</div>`); });
+  add('Pasos críticos', `<p class="sk">3 · Pasos críticos</p><p class="sh">Dónde un fallo hace más daño</p>${crit.length ? `<table><tr><th style="width:32%">Paso</th><th style="width:20%">Criterio</th><th>Por qué es crítico</th></tr>${crit.slice(0, 7).map(n => `<tr><td><b>${esc(nodeName(d, n.id))}</b></td><td>${esc(n.criterio)}</td><td>${esc(n.just)}</td></tr>`).join('')}</table>` : '<p class="smu">No se han marcado pasos críticos.</p>'}`);
+  add('Fallos por NPR', `<p class="sk">4–7 · Análisis AMFE</p><p class="sh">${F.length} fallos ordenados por NPR · umbral ${U}</p>${F.length ? `<table><tr><th>#</th><th>Paso</th><th>Modo de fallo</th><th>G</th><th>O</th><th>D</th><th>NPR</th></tr>${F.slice(0, 9).map((f, i) => `<tr><td>${i + 1}</td><td style="font-size:18px">${esc(nodeName(d, f.paso))}</td><td>${esc(f.modo)}${f.G >= 9 ? ' <span class="tag warn">⚠ Seguridad</span>' : ''}</td><td>${f.G ?? ''}</td><td>${f.O ?? ''}</td><td>${f.D ?? ''}</td><td>${nprBadge(npr(f), U, '')}</td></tr>`).join('')}</table>${F.length > 9 ? `<p class="smu">Y ${F.length - 9} fallos más con NPR menor.</p>` : ''}` : '<p class="smu">Todavía no hay fallos.</p>'}`);
+  F.slice(0, 3).forEach((f, i) => { const E = efList(f);
+    add('Fallo ' + (i + 1), `<p class="sk">Fallo con NPR nº ${i + 1} · ${esc(nodeName(d, f.paso))}</p><p class="sh">${esc(f.modo)}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 300px;gap:22px;flex:1;min-height:0">
+      <div class="scard"><h4>Efectos y gravedad</h4>${E.length ? E.map(e => `<p class="sp" style="font-size:22px">${e.persp ? `<b>${esc(e.persp)}:</b> ` : ''}${esc(e.texto)}${e.G ? ` <span class="pill">G ${e.G}</span>` : ''}</p>`).join('') : `<p class="sp">${esc(f.efecto)}</p>`}</div>
+      <div class="scard"><h4>Causa y ocurrencia</h4><p class="sp" style="font-size:22px">${esc(f.causa) || '—'} <span class="pill">O ${f.O ?? '—'}</span></p><h4 style="margin-top:8px">Controles y detección</h4>${(f.prev || '').trim() ? `<p class="sp" style="font-size:22px"><b>Prevención:</b> ${esc(f.prev)}</p>` : ''}<p class="sp" style="font-size:22px"><b>Detección:</b> ${esc(f.control) || '—'} <span class="pill">D ${f.D ?? '—'}</span></p></div>
+      <div class="scard b" style="justify-content:center;align-items:center;text-align:center"><p class="smu">NPR = ${f.G ?? '?'} × ${f.O ?? '?'} × ${f.D ?? '?'}</p><p class="bign">${npr(f) ?? '—'}</p>${(npr(f) || 0) >= U ? '<span class="tag warn">Requiere acción</span>' : '<span class="tag ok">Bajo el umbral</span>'}${npr2(f) != null ? `<p class="smu" style="margin-top:10px">Tras la acción</p><p class="bign" style="font-size:60px;color:var(--bl2)">${npr2(f)}</p>` : ''}</div>
+    </div>${f.accion.trim() ? `<p class="sp" style="font-size:22px"><b>Acción:</b> ${esc(f.accion)}${f.resp ? ' · ' + esc(f.resp) : ''}${f.fecha ? ' · ' + new Date(f.fecha).toLocaleDateString('es-ES') : ''}</p>` : ''}`); });
+  add('Riesgo antes y después', `<p class="sk">Resultado</p><p class="sh">El riesgo antes y después de las acciones</p><div style="display:grid;grid-template-columns:1.35fr 1fr;gap:24px;flex:1;min-height:0"><div class="scard" style="background:#fff">${chartSVG(d)}</div><div class="scard"><h4>Matriz G × O</h4>${matrixHTML(d)}</div></div>`);
+  const A = F.filter(f => f.accion.trim());
+  add('Acciones', `<p class="sk">8 · Acciones</p><p class="sh">Qué vamos a hacer, quién y cuándo</p>${A.length ? `<table><tr><th>Fallo</th><th>Acción</th><th>Tipo</th><th>Responsable</th><th>Fecha</th><th>NPR</th></tr>${A.slice(0, 7).map(f => `<tr><td style="font-size:19px">${esc(f.modo)}</td><td>${esc(f.accion)}</td><td>${esc(f.tipo)}</td><td>${esc(f.resp)}</td><td>${f.fecha ? new Date(f.fecha).toLocaleDateString('es-ES') : ''}</td><td><b>${npr(f) ?? ''} → ${npr2(f) ?? '—'}</b></td></tr>`).join('')}</table>${A.length > 7 ? `<p class="smu">Y ${A.length - 7} acciones más.</p>` : ''}` : '<p class="smu">Todavía no hay acciones.</p>'}`);
+  const lines = t => (t || '').split('\n').map(x => x.trim()).filter(Boolean);
+  add('Conclusiones', `<p class="sk">Conclusiones</p><p class="sh">Lo que hemos aprendido</p><div class="sg2"><div class="scard"><h4>Conclusiones</h4>${lines(m.conclusiones).map(x => `<p class="sp">${esc(x)}</p>`).join('') || '<p class="smu">Escribid vuestras conclusiones en la pestaña Presentación.</p>'}</div>
+    <div class="scard b"><h4>Lo que más nos costó decidir</h4>${lines(m.dificultad).map(x => `<p class="sp">${esc(x)}</p>`).join('') || '<p class="smu">Por ejemplo, dudas entre dos valores de G, O o D y cómo las resolvisteis.</p>'}</div></div>`);
+  add('Preguntas', `<div style="flex:1"></div><p class="sh" style="font-size:96px">¿Preguntas?</p><div class="bar"></div><p class="sp">${esc(m.grupo || '')}</p>`, true);
+  return S2;
+}
+function expoRubricHTML(ev, compact) {
+  if (compact) return PRUBRIC.map(r => { const v = ev.pscores && ev.pscores[r.k] != null ? ev.pscores[r.k] : null;
+    return `<div style="border-bottom:1px solid var(--line);padding:8px 0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(r.t)}</b><span class="small muted">${r.w} %</span></div><div class="small muted" style="margin:2px 0 4px">${esc(r.q)}</div>
+    <div class="row" style="flex-wrap:nowrap"><input type="range" min="0" max="10" step="0.5" data-ps="${r.k}" value="${v ?? 5}" style="flex:1;${v == null ? 'opacity:.45' : ''}"><input type="number" min="0" max="10" step="0.5" data-pn="${r.k}" value="${v ?? ''}" placeholder="—" style="width:64px"></div></div>`; }).join('');
+  return `<table class="rub prub"><tr><th>Criterio</th><th>Qué mirar</th><th>Peso</th><th>Nota (0–10)</th><th>Comentario</th></tr>${PRUBRIC.map(r => { const v = ev.pscores && ev.pscores[r.k] != null ? ev.pscores[r.k] : null;
+    return `<tr><td><b>${esc(r.t)}</b></td><td class="small">${esc(r.q)}</td><td>${r.w} %</td><td><div class="row" style="flex-wrap:nowrap"><input type="range" min="0" max="10" step="0.5" data-ps="${r.k}" value="${v ?? 5}" ${v == null ? 'style="opacity:.45"' : ''}><input type="number" min="0" max="10" step="0.5" data-pn="${r.k}" value="${v ?? ''}" placeholder="—" style="width:64px"></div></td><td><input data-pc="${r.k}" value="${esc((ev.pcomments || {})[r.k] || '')}" placeholder="Opcional"></td></tr>`; }).join('')}</table>`;
+}
+function bindExpo(box, ev, cb) {
+  ev.pscores = ev.pscores || {}; ev.pcomments = ev.pcomments || {};
+  const set = (k, v) => { if (v === '' || v == null || isNaN(v)) delete ev.pscores[k]; else ev.pscores[k] = Math.max(0, Math.min(10, +v)); const r = $(`[data-ps="${k}"]`, box), n = $(`[data-pn="${k}"]`, box); if (r) { r.value = ev.pscores[k] ?? 5; r.style.opacity = ev.pscores[k] == null ? .45 : 1; } if (n && document.activeElement !== n) n.value = ev.pscores[k] ?? ''; cb(); };
+  $$('[data-ps]', box).forEach(i => i.oninput = e => set(i.dataset.ps, e.target.value));
+  $$('[data-pn]', box).forEach(i => i.oninput = e => set(i.dataset.pn, e.target.value));
+  $$('[data-pc]', box).forEach(i => i.oninput = e => { ev.pcomments[i.dataset.pc] = e.target.value; saveT(); });
+}
+let PR = null;
+function presentar(d, evId) {
+  const P = $('#pres'), slides = presSlides(d); PR = {d, i: 0, n: slides.length, evId};
+  P.innerHTML = `<div class="pwrap" id="pW"></div><div class="pbar"><button id="pX" title="Salir (Esc)">✕ Salir</button><button id="pP" title="Anterior (←)">←</button><span id="pN" style="min-width:70px;text-align:center"></span><button id="pNx" title="Siguiente (→ o espacio)">→</button><span class="grow" id="pT"></span>${evId ? '<button id="pEv">★ Evaluar exposición</button>' : ''}<button id="pF" title="Pantalla completa (F)">⛶ Pantalla completa</button></div>`;
+  P.hidden = false; document.body.style.overflow = 'hidden';
+  const W = $('#pW', P);
+  const fit = () => { const st = $('.stage', W); if (!st) return; const aw = W.clientWidth - (evBox && W.clientWidth > 900 ? 424 : 0); const s = Math.min(aw / 1600, W.clientHeight / 900) * 0.96; st.style.left = (aw / 2) + 'px'; st.style.transform = `translate(-50%,-50%) scale(${s})`; };
+  const show = i => { PR.i = Math.max(0, Math.min(slides.length - 1, i)); W.innerHTML = slides[PR.i].h; $('#pN', P).textContent = `${PR.i + 1} / ${slides.length}`; $('#pT', P).textContent = `${d.meta.grupo || ''} · ${slides[PR.i].t}`; fit(); if (evBox) W.appendChild(evBox); };
+  let evBox = null;
+  if (evId) $('#pEv', P).onclick = () => {
+    if (evBox) { evBox.remove(); evBox = null; fit(); return; }
+    const ev = T.evals[evId] || (T.evals[evId] = {scores: {}, comments: {}, general: '', final: null, done: false});
+    evBox = document.createElement('div'); evBox.className = 'peval';
+    const head = () => { const r = rubricRows(d, ev); return `<div class="row" style="justify-content:space-between"><b>Exposición · ${esc(d.meta.grupo || '')}</b><span class="nota" style="font-size:20px">${r.expo == null ? '—' : fmt(r.expo)}</span></div><p class="small muted" style="margin:4px 0 8px">Nota final con el trabajo escrito: <b>${fmt(r.total)}</b></p>`; };
+    evBox.innerHTML = `<div id="peH">${head()}</div>${expoRubricHTML(ev, true)}<label>Comentario general</label><textarea id="peG" rows="3">${esc(ev.general)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button id="peC">Ocultar</button></div>`;
+    bindExpo(evBox, ev, () => { $('#peH', evBox).innerHTML = head(); saveT(); });
+    $('#peG', evBox).oninput = e => { ev.general = e.target.value; saveT(); };
+    $('#peC', evBox).onclick = () => { evBox.remove(); evBox = null; fit(); };
+    W.appendChild(evBox); fit();
+  };
+  $('#pP', P).onclick = () => show(PR.i - 1); $('#pNx', P).onclick = () => show(PR.i + 1);
+  $('#pX', P).onclick = closePres;
+  $('#pF', P).onclick = () => { const el = P; if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (el.requestFullscreen || el.webkitRequestFullscreen || (() => toast('Este navegador no permite pantalla completa'))).call(el); };
+  let tx = null; W.ontouchstart = e => { tx = e.touches[0].clientX; }; W.ontouchend = e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) show(PR.i + (dx < 0 ? 1 : -1)); tx = null; };
+  PR.show = show; PR.fit = fit; show(0);
+}
+function closePres() { const P = $('#pres'); P.hidden = true; P.innerHTML = ''; PR = null; if ($('#teacher').hidden) document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen(); if (!$('#teacher').hidden && tSel) rTeacher(); }
+window.addEventListener('resize', () => { if (PR) PR.fit(); });
+document.addEventListener('fullscreenchange', () => { if (PR) setTimeout(PR.fit, 60); });
+document.addEventListener('keydown', e => {
+  if (!PR) return; if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.stopImmediatePropagation(); return; }
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { PR.show(PR.i + 1); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { PR.show(PR.i - 1); e.preventDefault(); }
+  else if (k === 'Home') PR.show(0); else if (k === 'End') PR.show(PR.n - 1);
+  else if (k === 'Escape' && !document.fullscreenElement) closePres();
+  else if (k.toLowerCase() === 'f') $('#pF').click();
+  e.stopImmediatePropagation();
+}, true);
+function rPresentacion(el) {
+  const sl = presSlides(S);
+  el.innerHTML = `
+  <div class="head"><div><p class="kick">Para exponer</p><h2>Presentación</h2></div><div class="row"><button class="acc" id="bPres">▶ Presentar</button></div></div>
+  <div class="hint">La presentación se crea sola con lo que habéis hecho en los pasos anteriores: ${sl.length} diapositivas. Si cambiáis algo del AMFE, se actualiza al momento. Completad abajo las conclusiones y pulsad «▶ Presentar» (con F o ⛶ se pone a pantalla completa; se avanza con las flechas, la barra espaciadora o deslizando en el móvil).</div>
+  <div class="grid2" style="align-items:start">
+    <div class="card stack"><h3>Conclusiones</h3><label>Lo que habéis aprendido, una idea por línea</label><textarea id="pCon" rows="4" placeholder="Ej.: El fallo más grave no era el de mayor NPR">${esc(S.meta.conclusiones || '')}</textarea>
+      <label>Lo que más os costó decidir</label><textarea id="pDif" rows="3" placeholder="Ej.: Dudamos entre O = 4 y O = 6 para el atasco de retales">${esc(S.meta.dificultad || '')}</textarea></div>
+    <div class="card stack"><h3>Presentar en el ordenador del profesor</h3><p>Enviad al profesor vuestro <b>código</b> o el <b>informe .html</b>. Él lo abre en su modo profesor y proyecta la presentación desde su ordenador.</p>
+      <div class="row"><button id="pCode">⧉ Copiar código para el profesor</button><button id="pRep">⬇ Descargar informe</button></div>
+      <p class="small muted">Guion recomendado: el caso y el mapa, los tres fallos con mayor NPR justificando G, O y D, las acciones y lo que más os costó decidir. Repartid las diapositivas entre todos.</p></div>
+  </div>
+  <div class="card stack" style="margin-top:16px"><h3>Diapositivas</h3><div class="thumbs" id="pTh">${sl.map((x, i) => `<div class="thumb" data-i="${i}">${x.h}<span class="tn">${i + 1} · ${esc(x.t)}</span></div>`).join('')}</div></div>
+  ${nav('acciones', 'entrega')}`;
+  const sc = () => $$('.thumb', el).forEach(t => { const st = $('.stage', t); if (st) st.style.transform = `scale(${t.clientWidth / 1600})`; }); sc(); setTimeout(sc, 50);
+  $$('.thumb', el).forEach(t => t.onclick = () => { presentar(S); PR.show(+t.dataset.i); });
+  $('#bPres').onclick = () => presentar(S);
+  $('#pCon').oninput = e => { S.meta.conclusiones = e.target.value; save(); };
+  $('#pDif').oninput = e => { S.meta.dificultad = e.target.value; save(); };
+  $('#pCode').onclick = async () => { const c = await encode(S); copyText(c); toast('Código copiado (' + c.length + ' caracteres): pegadlo en la tarea de Classroom'); };
+  $('#pRep').onclick = () => saveReport(S);
+}
+window.addEventListener('resize', () => { if (step === 'presentacion') $$('.thumb').forEach(t => { const st = $('.stage', t); if (st) st.style.transform = `scale(${t.clientWidth / 1600})`; }); });
 function qrSVG(text) {
   const q = new QRLIB.QRCode(-1, QRLIB.L.M); q.addData(text); q.make(); const n = q.getModuleCount(), s = 6, m = 4; let p = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${(c + m) * s},${(r + m) * s}h${s}v${s}h-${s}z`;
@@ -2415,9 +2589,9 @@ function shareModal() {
   });
 }
 function exportCSV() {
-  const W = weights(); const rows = [['Grupo', 'Alumnos', 'Curso', 'Caso', 'Fallos', 'Mínimos cumplidos', ...W.map(r => r.t + ' (' + r.w + ' %)'), 'Nota calculada', 'Nota final', 'Evaluada', 'Comentario general']];
+  const W = weights(); const rows = [['Grupo', 'Alumnos', 'Curso', 'Caso', 'Fallos', 'Mínimos cumplidos', ...W.map(r => r.t + ' (' + r.w + ' %)'), 'Nota trabajo escrito', ...PRUBRIC.map(r => 'Exposición · ' + r.t + ' (' + r.w + ' %)'), 'Nota exposición', 'Nota final', 'Evaluada', 'Comentario general']];
   Object.entries(T.entregas).forEach(([id, e]) => { const d = e.data, ev = T.evals[id], r = rubricRows(d, ev);
-    rows.push([d.meta.grupo, d.meta.alumnos.split('\n').filter(Boolean).join(', '), d.meta.curso, d.meta.caso === 'libre' ? d.meta.casoTitulo : 'Caso ' + d.meta.caso, d.fallos.length, checks(d).filter(c => c.s === 'ok').length + '/8', ...r.rows.map(x => fmt(x.v)), fmt(r.calc), fmt(r.total), ev && ev.done ? 'Sí' : 'No', ev ? ev.general : '']); });
+    rows.push([d.meta.grupo, d.meta.alumnos.split('\n').filter(Boolean).join(', '), d.meta.curso, d.meta.caso === 'libre' ? d.meta.casoTitulo : 'Caso ' + d.meta.caso, d.fallos.length, checks(d).filter(c => c.s === 'ok').length + '/8', ...r.rows.map(x => fmt(x.v)), fmt(r.calc), ...r.prows.map(x => x.v == null ? '' : fmt(x.v)), r.expo == null ? '' : fmt(r.expo), fmt(r.total), ev && ev.done ? 'Sí' : 'No', ev ? ev.general : '']); });
   const csv = '﻿' + rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
   download('AMFE_notas_' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv');
 }

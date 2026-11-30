@@ -18,6 +18,9 @@ Al final hay un **resumen** con el gráfico del NPR antes y después de las acci
 
 ### Más utilidades
 
+- **Presentación automática para exponer.** La pestaña **Presentación** crea sola unas 14 diapositivas con lo que el grupo ha hecho: portada, caso y equipo, mapas (también los de detalle), pasos críticos, fallos ordenados por NPR, los tres fallos principales con sus efectos y valores, el gráfico y la matriz de riesgo, las acciones y las conclusiones, que el grupo escribe en la misma pestaña. Se presenta a pantalla completa y se avanza con las flechas, la barra espaciadora o deslizando en el móvil.
+- **Exponer desde el ordenador del profesor.** El grupo envía su código o su informe; en el modo profesor, «▶ Importar y presentar» (o «▶ Presentar» en cada entrega) lo proyecta.
+- **Nota de la exposición.** Mientras el grupo presenta, «★ Evaluar exposición» abre una rúbrica de 5 criterios (estructura, dominio, preguntas, tiempo y participación). La nota final combina el trabajo escrito y la exposición con los pesos que elijas (70 % y 30 % por defecto) y sale en el informe y en el CSV de notas.
 - **Un fallo, varias perspectivas.** Cada fallo se puede analizar desde varios puntos de vista (salud y seguridad, calidad, disponibilidad, medio ambiente, coste), cada uno con su efecto y su gravedad. La G del fallo es la mayor, como indica la metodología. Los alumnos pueden añadir sus propias perspectivas, por ejemplo «Cliente» o «Energía».
 - **Controles de prevención y de detección** por separado, como en los AMFE actuales: el de prevención ayuda a bajar la ocurrencia y el de detección se valora con la D.
 - **Estado de cada acción** (pendiente, en curso o hecha) para hacer el seguimiento.
