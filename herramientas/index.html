@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herramientas de mejora · UD17–UD19 · App para el aula</title>
+<meta name="description" content="Ejercicios de clase de Ishikawa, Pareto, SMED, diseño de experimentos, implantación TPM, lecciones aprendidas y concurso. Sin registro: todo se guarda en el navegador.">
+<style>
+:root{--ink:#1C2530;--paper:#F4F2ED;--card:#FBF9F5;--line:#DDD8CE;--or:#E57A35;--or2:#B04E17;--bl:#3A6FA3;--bl2:#1F4E7E;--soft:#E4ECF4;--mut:#5A6470;--ok:#2E7D4F;--warn:#B7791F;--bad:#B03A2E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px}
+button:hover{border-color:var(--bl)}
+button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.acc{background:var(--or);color:var(--ink);border-color:var(--or);font-weight:600}
+button.ghost{background:transparent}
+button.small{padding:3px 8px;font-size:13px}
+button.on{background:var(--bl2);color:#fff;border-color:var(--bl2)}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+textarea{resize:vertical;min-height:58px}
+label{display:block;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);margin:10px 0 4px}
+header{background:var(--ink);color:#F4F2ED;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-left:8px solid var(--or)}
+header h1{font-size:20px;margin:0;font-weight:700}
+header .sub{color:#9AA6B4;font-size:13px}
+header .who{margin-left:auto;font-size:13px;color:#C9D2DC}
+nav{display:flex;gap:4px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+nav button{border:none;background:transparent;white-space:nowrap;border-radius:999px;padding:7px 14px;font-weight:600;color:var(--mut)}
+nav button.act{background:var(--ink);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:20px}
+.card h3{margin:0 0 6px;font-size:16px;color:var(--or2)}
+.hint{color:var(--mut);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:800px){.grid2,.grid3{grid-template-columns:1fr}main{padding:10px}}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{background:var(--ink);color:#fff;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+.row input{min-width:0}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.pill.i{background:var(--or);color:var(--ink)}.pill.e{background:var(--bl2);color:#fff}
+.big{font-size:32px;font-weight:800;line-height:1.1}
+.kpi{background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px}
+.kpi .big{color:#F29A5C}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.warn{color:var(--warn);font-weight:700}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mcard h4{margin:0 0 6px;color:var(--or2);font-size:15px}
+.mcard .q{font-size:12px;color:var(--mut);margin-bottom:6px}
+.cause{display:flex;gap:4px;align-items:center;margin-bottom:4px}
+.cause input{padding:5px 7px}
+.cause button{padding:3px 7px;font-size:12px}
+.cause.prob input{border-color:var(--or);background:#FFF4EB;font-weight:600}
+.cause.desc input{text-decoration:line-through;color:#8A8F96;background:#F1F1F1}
+svg text{font-family:Inter,system-ui,Arial,sans-serif}
+.msg{padding:10px 12px;border-radius:10px;background:var(--soft);margin:8px 0}
+.msg.ok{background:#E3F1E8;color:var(--ink);font-weight:400}.msg.bad{background:#F7E3E0;color:var(--ink);font-weight:400}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:8px;max-height:120px;overflow:auto}
+.tpm-item{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:6px}
+.tpm-item .pos{font-weight:800;width:28px;text-align:center}
+.tpm-item .txt{flex:1}
+.tpm-item select{width:auto}
+.tpm-item.good{border-color:var(--ok);background:#EEF7F1}.tpm-item.wrong{border-color:var(--bad);background:#FBEFED}
+.hide{display:none!important}
+.projbox:fullscreen,div:fullscreen{background:#fff;overflow:auto;padding:24px}
+.teacher-only{display:none}
+body.prof .teacher-only{display:block}
+.check{display:flex;gap:8px;align-items:center;margin:4px 0}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
+@media print{nav,header,.noprint,footer{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Herramientas de mejora · UD17–UD19</h1><div class="sub">Estrategias del Mantenimiento Industrial · Unidad 2 · App para el aula</div></div>
+<div class="who" id="whoLbl"></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<footer>Todo se guarda solo en este navegador. Para entregar o seguir en otro equipo, usa «Entrega». <span id="profLink"></span></footer>
+<script>
+"use strict";
+const KEY="herramientas-ud17-19-v1";
+const PROF=location.hash.toLowerCase().includes("profesor");
+if(PROF)document.body.classList.add("prof");
+const M6=[["Medida","¿Se mide y se calibra bien?"],["Máquina","¿Estado, ajuste, preventivo?"],["Material","¿Repuestos, consumibles, calidad?"],["Mano de obra","¿Formación, prisa, atención?"],["Método","¿Procedimiento, plan, instrucciones?"],["Medio ambiente","¿Temperatura, polvo, humedad?"]];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,d=1)=>Number.isFinite(n)?n.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return Number.isFinite(x)?x:NaN};
+function emptyIsh(){const c={};M6.forEach(m=>c[m[0]]=[]);return {problema:"",causas:c}}
+
+/* ---------- Presets ---------- */
+const PARETO_PRESETS={
+ envasado:{titulo:"Paradas de la línea de envasado · último trimestre",unidad:"min",filas:[["Atasco de botellas en la transportadora",360],["Fallo del sensor de nivel de llenado",40],["Rotura de etiquetas en la etiquetadora",280],["Cambio de bobina de etiquetas",60],["Fallo del motor de la encajadora",25],["Fuga en una válvula neumática",160],["Parada de emergencia por seguridad",20],["Otros",55]]},
+ robot:{titulo:"Ejercicio 2.5 · Robot de pintura · horas de reparación",unidad:"h",filas:[["Bomba de pintura",3],["Rótula de giro cabezal Y",13],["Sistema hidráulico",45],["Sensor lumínico",2],["Rótula de giro cabezal X",25],["Conector de cable PLC",2],["Rótula de giro cabezal Z",10],["Motor de desplazamiento X",33],["Circuito de refrigeración",1],["Boquilla de limpieza",1]]},
+ torno:{titulo:"Torno CNC · horas de reparación (ejemplo del tema)",unidad:"h",filas:[["Caja de engranajes",70],["Motor eléctrico",86],["Cuadro eléctrico",34],["Sistema hidráulico",19],["Freno",30],["Cabezal",10],["Portaherramientas",3],["Puntos cero",9],["Selector de arranque",6],["Circuito de refrigeración",5]]}
+};
+const SMED_OP10=[["Traer el troquel nuevo del almacén con la carretilla",12,"E"],["Buscar llaves y herramientas",6,"E"],["Parar la prensa y consignarla",3,"I"],["Aflojar las bridas y sacar el troquel viejo",10,"I"],["Limpiar la mesa de la prensa",4,"I"],["Colocar y centrar el troquel nuevo",12,"I"],["Apretar las bridas",6,"I"],["Ajustar la altura de cierre y el cojín, a prueba y error",15,"I"],["Piezas de prueba y medición",8,"I"],["Llevar el troquel viejo al almacén",8,"E"],["Rellenar el parte de trabajo",4,"E"]];
+const DOE_PRESETS={
+ heli:{titulo:"Helicóptero de papel",A:{n:"Largo de las aspas",lo:"7 cm",hi:"10 cm"},B:{n:"Clip en la base",lo:"Sin clip",hi:"Con clip"},resp:"Tiempo de caída desde 2 m",unidad:"s",rep:3,datos:null},
+ grietas:{titulo:"Grietas en la OP10 de estampación",A:{n:"Presión del cojín",lo:"80 bar",hi:"120 bar"},B:{n:"Lubricante",lo:"Actual",hi:"Nuevo"},resp:"Piezas con grietas",unidad:"%",rep:2,datos:{"--":[6.0,6.4],"+-":[3.8,4.2],"-+":[3.0,3.4],"++":[1.0,1.2]}}
+};
+const TPM_STEPS=[
+ {id:1,t:"Decisión y anuncio de la dirección",f:1},{id:2,t:"Formación e información a la plantilla",f:1},{id:3,t:"Grupos de trabajo que pilotan la implantación",f:1},
+ {id:4,t:"Diagnóstico inicial, políticas y metas",f:1},{id:5,t:"Plan maestro del TPM",f:1},{id:6,t:"Lanzamiento contra las 6 grandes pérdidas",f:2},
+ {id:7,t:"Mejora continua por equipos",f:2},{id:8,t:"Mantenimiento autónomo y 5S",f:2},{id:9,t:"Preventivo y predictivo planificados",f:2},
+ {id:10,t:"Formación en mantenimiento y polivalencia",f:2},{id:11,t:"Integrar el TPM en el diseño de equipos",f:2},{id:12,t:"Auditoría, certificación y nuevos objetivos",f:3}];
+const FASES=["","Preparativa","Desarrollo e implantación","Estabilización"];
+
+/* ---------- State ---------- */
+function defaults(){return{
+ alumno:{nombre:"",grupo:""},
+ ish:emptyIsh(),
+ caso:{autor:{titulo:"",contexto:"",sintoma:"",datos:"",pistas:[{m:"Máquina",t:""},{m:"Medio ambiente",t:""},{m:"Mano de obra",t:""}],causa:"",solucion:""},
+       rec:null, resIsh:emptyIsh(), vistas:[], hipotesis:"", revelado:false, acierto:"", evalCaso:{}, evalRes:{}, resRec:null, expo:[]},
+ pareto:{titulo:"",unidad:"min",filas:[["",""]]},
+ smed:{titulo:"Cambio de troquel de la OP10",tareas:SMED_OP10.map(t=>({t:t[0],min:t[1],tipo:"",mejora:"",nuevo:""})),preset:"op10"},
+ doe:JSON.parse(JSON.stringify(Object.assign({},DOE_PRESETS.heli,{datos:{"--":[],"+-":[],"-+":[],"++":[]},orden:[]}))),
+ tpm:{orden:shuffle(TPM_STEPS.map(s=>s.id)),fases:{},comprobado:false},
+ lecc:[{intervencion:"",paso:"",causa:"",repetir:"",evitar:"",recomendacion:"",afecta:""}],
+ tab:"inicio"}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let S;
+try{S=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||"null")||{})}catch(e){S=defaults()}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+
+/* ---------- Navigation ---------- */
+const TABS=[["inicio","Inicio"],["ishikawa","Ishikawa"],["caso","Caso cruzado"],["pareto","Pareto"],["smed","SMED"],["doe","Diseño de experimentos"],["tpm","12 pasos TPM"],["lecc","Lecciones aprendidas"],["entrega","Entrega"]];
+function nav(){document.getElementById("nav").innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?"act":""}" data-t="${t[0]}">${t[1]}</button>`).join("");
+ document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;save();render();window.scrollTo(0,0)});
+ document.getElementById("whoLbl").textContent=[S.alumno.nombre,S.alumno.grupo&&("Grupo "+S.alumno.grupo)].filter(Boolean).join(" · ")+(PROF?" · Modo profesor":"");
+ document.getElementById("profLink").innerHTML=PROF?"":"";}
+function render(){nav();const m=document.getElementById("main");({inicio:vInicio,ishikawa:vIsh,caso:vCaso,pareto:vPareto,smed:vSmed,doe:vDoe,tpm:vTpm,lecc:vLecc,entrega:vEntrega}[S.tab]||vInicio)(m)}
+function bind(root,obj,key,cb){/* inputs with data-k */}
+
+/* ---------- Inicio ---------- */
+function vInicio(m){
+ m.innerHTML=`<div class="card"><h2>Bienvenida</h2><p>Aquí vais a hacer los ejercicios de la sesión de la Unidad 2: UD17 (Ishikawa, Pareto, SMED, Poka-Yoke y lecciones aprendidas), UD18 (diseño de experimentos) y UD19 (implantación del TPM).</p>
+ <div class="grid2"><div><label>Nombre y apellidos</label><input id="nom" value="${esc(S.alumno.nombre)}" placeholder="Nombre y apellidos"></div>
+ <div><label>Grupo de trabajo</label><input id="gru" value="${esc(S.alumno.grupo)}" placeholder="Por ejemplo, 3"></div></div>
+ <p class="hint">El trabajo se guarda solo en este navegador. Para entregarlo o seguir en otro equipo, ve a «Entrega».</p></div>
+ <div class="grid3">${[["ishikawa","Ishikawa","Espina de pescado de un problema real: 6M, causas probables y cómo comprobarlas."],["caso","Caso cruzado","Un grupo inventa una avería y otro la resuelve con Ishikawa, pidiendo pistas."],["pareto","Pareto","Ordena causas, calcula porcentajes y acumulados, y dibuja el diagrama."],["smed","SMED","Clasifica las tareas del cambio de troquel en internas y externas y reduce la parada."],["doe","Diseño de experimentos","Diseño 2² con réplicas: el helicóptero de papel o las grietas de la OP10."],["tpm","12 pasos TPM","Ordena los pasos de la implantación y agrúpalos en sus tres fases."],["lecc","Lecciones aprendidas","Ficha para documentar lo que sale del debate."]].map(c=>`<div class="card" style="cursor:pointer" data-go="${c[0]}"><h3>${c[1]}</h3><p class="hint">${c[2]}</p></div>`).join("")}</div>`;
+ m.querySelector("#nom").oninput=e=>{S.alumno.nombre=e.target.value;save();nav()};
+ m.querySelector("#gru").oninput=e=>{S.alumno.grupo=e.target.value;save();nav()};
+ m.querySelectorAll("[data-go]").forEach(d=>d.onclick=()=>{S.tab=d.dataset.go;save();render()});
+}
+
+/* ---------- Ishikawa component ---------- */
+function fishSVG(ish,w=1000){
+ const H=470,sp=235,ends=[300,560,820],L=[];
+ const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+ L.push(`<svg viewBox="0 0 1000 ${H}" width="100%" style="max-width:${w}px;background:#fff;border:1px solid #DDD8CE;border-radius:12px" role="img" aria-label="Diagrama de Ishikawa">`);
+ L.push(`<line x1="20" y1="${sp}" x2="840" y2="${sp}" stroke="#1C2530" stroke-width="5"/><polygon points="850,${sp} 836,${sp-9} 836,${sp+9}" fill="#1C2530"/>`);
+ L.push(`<rect x="852" y="${sp-70}" width="140" height="140" rx="12" fill="#FFF4EB" stroke="#E57A35" stroke-width="3"/>`);
+ const words=(ish.problema||"Problema (efecto)").split(/\s+/);let lines=[""];words.forEach(wd=>{if((lines[lines.length-1]+" "+wd).trim().length>17)lines.push(wd);else lines[lines.length-1]=(lines[lines.length-1]+" "+wd).trim()});lines=lines.slice(0,7);
+ lines.forEach((l,i)=>L.push(`<text x="922" y="${sp-50+i*18+ (7-lines.length)*9}" text-anchor="middle" font-size="14" font-weight="700" fill="#1C2530">${esc(l)}</text>`));
+ M6.forEach((m,idx)=>{const top=idx<3,e=ends[idx%3],st=e-90,y0=top?40:H-40;
+  L.push(`<line x1="${st}" y1="${y0}" x2="${e}" y2="${sp}" stroke="#3A6FA3" stroke-width="3"/>`);
+  L.push(`<rect x="${st-70}" y="${top?8:H-34}" width="140" height="26" rx="6" fill="#fff" stroke="#3A6FA3"/><text x="${st}" y="${top?26:H-16}" text-anchor="middle" font-size="14" font-weight="800" fill="#B04E17">${m[0].toUpperCase()}</text>`);
+  const cs=(ish.causas[m[0]]||[]).filter(c=>c.t&&c.t.trim()).slice(0,6);
+  cs.forEach((c,i)=>{const y=top?y0+22+i*30:y0-22-i*30;const f=Math.abs(y-y0)/Math.abs(sp-y0);const bx=st+90*f;
+   const col=c.st==="prob"?"#B04E17":c.st==="desc"?"#9AA0A6":"#1C2530";
+   L.push(`<line x1="${bx-200}" y1="${y}" x2="${bx}" y2="${y}" stroke="#C9C2B5" stroke-width="1.5"/><text x="${bx-198}" y="${y-4}" font-size="12.5" fill="${col}" ${c.st==="prob"?'font-weight="800"':""} ${c.st==="desc"?'text-decoration="line-through"':""}>${c.st==="prob"?"★ ":""}${esc(trunc(c.t,30))}</text>`)});
+ });
+ L.push("</svg>");return L.join("");
+}
+function ishEditor(el,ish,onchg){
+ const draw=()=>{el.querySelector(".fish").innerHTML=fishSVG(ish)};
+ el.innerHTML=`<div class="card"><h3>1 · El problema, en una frase</h3><textarea class="prob" placeholder="Qué pasa, en qué equipo y desde cuándo">${esc(ish.problema)}</textarea></div>
+ <div class="card"><div class="fish"></div><p class="hint">★ causa probable · tachada: hipótesis descartada. Se muestran hasta 6 causas por espina.</p></div>
+ <div class="card"><h3>2 y 3 · Causas por cada M</h3><p class="hint">Escribe causas y causas subsidiarias. Marca ★ las probables y ✕ las que descartéis tras comprobarlas.</p><div class="grid3 ms"></div></div>
+ <div class="card"><h3>4 · Comprobación de las causas probables</h3><div class="comp"></div></div>`;
+ el.querySelector(".prob").oninput=e=>{ish.problema=e.target.value;onchg();draw()};
+ const ms=el.querySelector(".ms");
+ const drawMs=()=>{ms.innerHTML=M6.map(m=>{const cs=ish.causas[m[0]]=ish.causas[m[0]]||[];return `<div class="mcard"><h4>${m[0]}</h4><div class="q">${m[1]}</div>${cs.map((c,i)=>`<div class="cause ${c.st||""}"><input data-m="${m[0]}" data-i="${i}" value="${esc(c.t)}" placeholder="Causa"><button title="Probable" data-a="prob" data-m="${m[0]}" data-i="${i}">★</button><button title="Descartada" data-a="desc" data-m="${m[0]}" data-i="${i}">✕</button><button title="Borrar" data-a="del" data-m="${m[0]}" data-i="${i}">🗑</button></div>`).join("")}<button class="small" data-add="${m[0]}">+ Añadir causa</button></div>`}).join("");
+  ms.querySelectorAll("input").forEach(inp=>inp.oninput=e=>{ish.causas[inp.dataset.m][+inp.dataset.i].t=e.target.value;onchg();draw();drawComp()});
+  ms.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const c=ish.causas[b.dataset.m];const i=+b.dataset.i;if(b.dataset.a==="del")c.splice(i,1);else c[i].st=c[i].st===b.dataset.a?"":b.dataset.a;onchg();drawMs();draw();drawComp()});
+  ms.querySelectorAll("button[data-add]").forEach(b=>b.onclick=()=>{ish.causas[b.dataset.add].push({t:"",st:"",comp:""});onchg();drawMs();const ins=ms.querySelectorAll(`input[data-m="${b.dataset.add}"]`);ins[ins.length-1].focus()})};
+ const drawComp=()=>{const c=el.querySelector(".comp");const pr=[];M6.forEach(m=>(ish.causas[m[0]]||[]).forEach((x,i)=>{if(x.st==="prob"&&x.t.trim())pr.push([m[0],i,x])}));
+  c.innerHTML=pr.length?pr.map(p=>`<label>${esc(p[0])} · ${esc(p[2].t)}</label><input data-m="${p[0]}" data-i="${p[1]}" value="${esc(p[2].comp||"")}" placeholder="Cómo la comprobaríamos: medida, prueba, dato del histórico…">`).join(""):`<p class="hint">Marca con ★ las causas más probables (lo normal son dos) y aquí escribiréis cómo comprobar cada una.</p>`;
+  c.querySelectorAll("input").forEach(inp=>inp.oninput=e=>{ish.causas[inp.dataset.m][+inp.dataset.i].comp=e.target.value;onchg()})};
+ draw();drawMs();drawComp();
+}
+function vIsh(m){m.innerHTML=`<div class="card"><h2>Ishikawa · un problema real de vuestro trabajo</h2><p class="hint">En grupos de 3. Si no se os ocurre ninguno: «La bomba de taladrina del centro de mecanizado se ha quemado tres veces en seis meses».</p><div class="row noprint"><button id="ejb">Cargar el problema de reserva</button><button id="clr" class="ghost">Empezar de cero</button></div></div><div id="ed"></div>`;
+ ishEditor(m.querySelector("#ed"),S.ish,save);
+ m.querySelector("#ejb").onclick=()=>{S.ish.problema="La bomba de taladrina del centro de mecanizado se ha quemado tres veces en seis meses";save();vIsh(m)};
+ m.querySelector("#clr").onclick=()=>{if(confirmBox(m,"¿Borrar el Ishikawa?",()=>{S.ish=emptyIsh();save();vIsh(m)}));};
+}
+function confirmBox(m,txt,yes){const d=document.createElement("div");d.className="msg bad noprint";d.innerHTML=`${esc(txt)} <button class="small">Sí, borrar</button> <button class="small ghost">Cancelar</button>`;m.prepend(d);const b=d.querySelectorAll("button");b[0].onclick=()=>{d.remove();yes()};b[1].onclick=()=>d.remove();window.scrollTo(0,0)}
+
+
+/* ---------- Coevaluación ---------- */
+const LV=["","Insuficiente","Suficiente","Bien","Excelente"];
+const CRIT_CASO=[["real","Realismo","¿Es una avería creíble en una planta real?"],["clar","Claridad","¿El contexto, el síntoma y los datos bastaban para empezar?"],["pist","Pistas","¿Llevaban a la causa y permitían descartar hipótesis?"]];
+const CRIT_RES=[["ish","Ishikawa","¿Hay causas en todas las M que aplican?"],["raz","Razonamiento","¿Descartaron hipótesis con criterio y usaron bien las pistas?"],["causa","Causa y exposición","¿Llegaron a la causa y la explicaron con claridad?"]];
+const evDone=(ev,crit)=>!!ev&&crit.every(c=>+ev[c[0]]>=1);
+const evAvg=(ev,crit)=>evDone(ev,crit)?crit.reduce((a,c)=>a+ +ev[c[0]],0)/crit.length:NaN;
+function evalForm(el,ev,crit,onchg){
+ const draw=()=>{el.innerHTML=crit.map(c=>`<div style="margin:8px 0"><b>${c[1]}</b> <span class="hint">${esc(c[2])}</span><div class="row" style="margin-top:4px">${[4,3,2,1].map(n=>`<button class="small ${+ev[c[0]]===n?"on":""}" data-c="${c[0]}" data-n="${n}">${n} · ${LV[n]}</button>`).join("")}</div></div>`).join("")+
+  `<div class="grid2"><div><label>Lo mejor</label><textarea data-t="mejor">${esc(ev.mejor||"")}</textarea></div><div><label>Para mejorar</label><textarea data-t="mejorar">${esc(ev.mejorar||"")}</textarea></div></div>`+
+  (evDone(ev,crit)?`<p>Media: <b>${fmt(evAvg(ev,crit),1)}</b> sobre 4</p>`:"");
+  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ev[b.dataset.c]=+b.dataset.n;onchg();draw()});
+  el.querySelectorAll("[data-t]").forEach(t=>t.oninput=e=>{ev[t.dataset.t]=e.target.value;onchg()})};draw()}
+function evalView(ev,crit){if(!evDone(ev,crit))return `<p class="hint">Sin evaluar.</p>`;return `<table>${crit.map(c=>`<tr><td>${c[1]}</td><td class="n"><b>${ev[c[0]]}</b> · ${LV[ev[c[0]]]}</td></tr>`).join("")}<tr><td><b>Media</b></td><td class="n"><b>${fmt(evAvg(ev,crit),1)}</b></td></tr></table>${ev.mejor?`<p><b>Lo mejor:</b> ${esc(ev.mejor)}</p>`:""}${ev.mejorar?`<p><b>Para mejorar:</b> ${esc(ev.mejorar)}</p>`:""}`}
+function fullscreen(el){try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}}
+function resolView(o,reveal){return `<div class="projbox" style="background:#fff;padding:16px;border-radius:12px"><h3 style="font-size:22px">Grupo ${esc(o.grupoRes||"")} resuelve el caso del grupo ${esc(o.grupoAutor||"")}: ${esc(o.titulo||"")}</h3>${fishSVG(o.ish||emptyIsh(),1100)}<p style="font-size:18px"><b>Causa raíz propuesta:</b> ${esc(o.hipotesis||"")}</p><p class="hint">Pistas pedidas: ${o.pistas??0} · Acierto según el grupo: ${esc({si:"sí",parcial:"en parte",no:"no"}[o.acierto]||"—")}</p>${reveal?`<div class="msg ok" style="font-size:18px"><b>Causa real:</b> ${esc(o.causa||"")}</div>`:""}</div>`}
+function resolCode(r){return "RESOL-"+b64e({v:1,grupoRes:S.alumno.grupo,grupoAutor:r.grupo,titulo:r.titulo,causa:r.causa,ish:S.caso.resIsh,hipotesis:S.caso.hipotesis,pistas:S.caso.vistas.length,acierto:S.caso.acierto,eval:S.caso.evalCaso})}
+function loadResol(t){return b64d(t.trim().replace(/^RESOL-/,""))}
+
+/* ---------- Caso cruzado ---------- */
+function b64e(o){const by=new TextEncoder().encode(JSON.stringify(o));let s="";by.forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
+function b64d(s){const bin=atob(s.replace(/\s+/g,""));const by=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(by))}
+function vCaso(m){
+ const a=S.caso.autor;
+ m.innerHTML=`<div class="card"><h2>Caso cruzado entre grupos</h2><p>Primero vuestro grupo <b>inventa una avería</b> con su causa real y unas pistas. Después intercambiáis el código con otro grupo, que la <b>resuelve con un Ishikawa</b> pidiendo pistas. Cada pista resta puntos.</p>
+ <div class="row noprint"><button id="tA" class="${S.caso.sub!=="res"?"on":""}">A · Inventar el caso</button><button id="tB" class="${S.caso.sub==="res"?"on":""}">B · Resolver el caso de otro grupo</button><button id="tC" class="${S.caso.sub==="expo"?"on":""}">C · Exposición (proyector)</button></div></div><div id="cc"></div>`;
+ m.querySelector("#tA").onclick=()=>{S.caso.sub="aut";save();vCaso(m)};m.querySelector("#tC").onclick=()=>{S.caso.sub="expo";save();vCaso(m)};m.querySelector("#tB").onclick=()=>{S.caso.sub="res";save();vCaso(m)};
+ const cc=m.querySelector("#cc");
+ S.caso.evalCaso=S.caso.evalCaso||{};S.caso.evalRes=S.caso.evalRes||{};S.caso.expo=S.caso.expo||[];
+ if(S.caso.sub==="expo"){vExpo(cc);return}
+ if(S.caso.sub!=="res"){
+  cc.innerHTML=`<div class="card"><h3>Lo que verá el otro grupo</h3>
+  <label>Título del caso</label><input data-k="titulo" value="${esc(a.titulo)}" placeholder="Por ejemplo: La cinta del almacén se para sola">
+  <label>Contexto: equipo, sección, turno</label><textarea data-k="contexto" placeholder="Qué equipo es, para qué sirve, cuánto tiempo lleva instalado…">${esc(a.contexto)}</textarea>
+  <label>Síntoma: el problema que se observa</label><textarea data-k="sintoma" placeholder="Qué pasa, cuándo y con qué frecuencia">${esc(a.sintoma)}</textarea>
+  <label>Datos iniciales que conoce el técnico</label><textarea data-k="datos" placeholder="Lo que aparece en el parte o en el GMAO">${esc(a.datos)}</textarea></div>
+  <div class="card"><h3>Pistas ocultas</h3><p class="hint">Datos que el otro grupo solo verá si los pide. Incluid alguna pista que lleve a la causa real y alguna que sirva para descartar hipótesis.</p><div id="pis"></div><button class="small" id="addp">+ Añadir pista</button></div>
+  <div class="card"><h3>Solución oculta</h3><label>Causa raíz real</label><textarea data-k="causa">${esc(a.causa)}</textarea><label>Cómo se resolvió</label><textarea data-k="solucion">${esc(a.solucion)}</textarea></div>
+  <div class="card"><h3>Pasar el caso a otro grupo</h3><div class="row"><button class="acc" id="gen">Generar código del caso</button><button id="dl">Descargar archivo del caso</button></div><div id="out"></div></div><div id="resrec"></div>`;
+  cc.querySelectorAll("[data-k]").forEach(i=>i.oninput=e=>{a[i.dataset.k]=e.target.value;save()});
+  const dp=()=>{const p=cc.querySelector("#pis");p.innerHTML=a.pistas.map((x,i)=>`<div class="row" style="margin-bottom:6px"><select data-i="${i}" style="width:170px">${M6.map(mm=>`<option ${mm[0]===x.m?"selected":""}>${mm[0]}</option>`).join("")}</select><input data-j="${i}" value="${esc(x.t)}" placeholder="Dato de la pista" style="flex:1;width:auto"><button class="small" data-d="${i}">🗑</button></div>`).join("");
+   p.querySelectorAll("select").forEach(s=>s.onchange=e=>{a.pistas[+s.dataset.i].m=e.target.value;save()});
+   p.querySelectorAll("input").forEach(s=>s.oninput=e=>{a.pistas[+s.dataset.j].t=e.target.value;save()});
+   p.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{a.pistas.splice(+b.dataset.d,1);save();dp()})};dp();
+  cc.querySelector("#addp").onclick=()=>{a.pistas.push({m:"Máquina",t:""});save();dp()};
+  const ready=()=>{const miss=[];if(!a.titulo.trim())miss.push("título");if(!a.sintoma.trim())miss.push("síntoma");if(!a.causa.trim())miss.push("causa raíz");if(a.pistas.filter(p=>p.t.trim()).length<3)miss.push("al menos 3 pistas");return miss};
+  const caseObj=()=>({v:1,grupo:S.alumno.grupo,titulo:a.titulo,contexto:a.contexto,sintoma:a.sintoma,datos:a.datos,pistas:a.pistas.filter(p=>p.t.trim()),causa:a.causa,solucion:a.solucion});
+  cc.querySelector("#gen").onclick=()=>{const miss=ready();const o=cc.querySelector("#out");if(miss.length){o.innerHTML=`<div class="msg bad">Falta: ${miss.join(", ")}.</div>`;return}
+   const code="CASO-"+b64e(caseObj());o.innerHTML=`<p class="hint">Copiad este código y mandadlo por correo al otro grupo. No lo abráis vosotros en la pestaña B: ¡veríais vuestras propias pistas!</p><div class="code">${esc(code)}</div><button class="small" id="cp">Copiar código</button>`;
+   o.querySelector("#cp").onclick=()=>copy(code,o.querySelector("#cp"))};
+  cc.querySelector("#dl").onclick=()=>{const miss=ready();if(miss.length){cc.querySelector("#out").innerHTML=`<div class="msg bad">Falta: ${miss.join(", ")}.</div>`;return}download("caso-grupo-"+(S.alumno.grupo||"x")+".caso.json",JSON.stringify(caseObj()),"application/json")};
+  resRecibida(cc.querySelector("#resrec"));
+ } else {
+  const r=S.caso.rec;
+  if(!r){cc.innerHTML=`<div class="card"><h3>Cargar el caso del otro grupo</h3><textarea id="code" placeholder="Pegad aquí el código que empieza por CASO-"></textarea><div class="row" style="margin-top:8px"><button class="acc" id="load">Cargar código</button><label style="margin:0;text-transform:none;letter-spacing:0;font-size:14px"><input type="file" id="f" accept=".json" style="width:auto"> o abrir el archivo .caso.json</label></div><div id="err"></div></div>`;
+   const ok=o=>{S.caso.rec=o;S.caso.resIsh=emptyIsh();S.caso.resIsh.problema=o.sintoma||o.titulo;S.caso.vistas=[];S.caso.hipotesis="";S.caso.revelado=false;S.caso.acierto="";save();vCaso(m)};
+   cc.querySelector("#load").onclick=()=>{try{const t=cc.querySelector("#code").value.trim();ok(b64d(t.replace(/^CASO-/,"")))}catch(e){cc.querySelector("#err").innerHTML=`<div class="msg bad">El código no es válido. Comprobad que está completo.</div>`}};
+   cc.querySelector("#f").onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{ok(JSON.parse(fr.result))}catch(er){cc.querySelector("#err").innerHTML=`<div class="msg bad">No se puede leer el archivo.</div>`}};fr.readAsText(e.target.files[0])};
+   return}
+  const pts=Math.max(0,100-15*S.caso.vistas.length);
+  cc.innerHTML=`<div class="card"><h3>Caso del grupo ${esc(r.grupo||"")}: ${esc(r.titulo)}</h3><p><b>Contexto.</b> ${esc(r.contexto)}</p><p><b>Síntoma.</b> ${esc(r.sintoma)}</p>${r.datos?`<p><b>Datos iniciales.</b> ${esc(r.datos)}</p>`:""}
+   <div class="row noprint"><button class="small ghost" id="other">Cargar otro caso</button></div></div>
+   <div class="card"><h3>Pistas · cada una resta 15 puntos</h3><div class="row" id="pb"></div><div id="pv"></div><p>Puntos posibles ahora: <b>${pts}</b></p></div>
+   <div id="ed"></div>
+   <div class="card"><h3>Vuestra conclusión</h3><label>Causa raíz que proponéis</label><textarea id="hip">${esc(S.caso.hipotesis)}</textarea>
+   <div class="row" style="margin-top:8px"><button class="acc" id="rev">Revelar la solución</button></div><div id="sol"></div></div><div id="coev"></div>`;
+  cc.querySelector("#other").onclick=()=>{S.caso.rec=null;save();vCaso(m)};
+  const pb=cc.querySelector("#pb"),pv=cc.querySelector("#pv");
+  pb.innerHTML=r.pistas.map((p,i)=>S.caso.vistas.includes(i)?"":`<button class="small" data-i="${i}">Pista de ${esc(p.m)}</button>`).join("")||`<span class="hint">No quedan pistas.</span>`;
+  pv.innerHTML=S.caso.vistas.map(i=>`<div class="msg"><b>${esc(r.pistas[i].m)}:</b> ${esc(r.pistas[i].t)}</div>`).join("");
+  pb.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.caso.vistas.push(+b.dataset.i);save();vCaso(m)});
+  ishEditor(cc.querySelector("#ed"),S.caso.resIsh,save);
+  cc.querySelector("#hip").oninput=e=>{S.caso.hipotesis=e.target.value;save()};
+  const showSol=()=>{const s=cc.querySelector("#sol");coevCaso(cc.querySelector("#coev"),r);if(!S.caso.revelado){s.innerHTML="";return}
+   s.innerHTML=`<div class="msg ok"><b>Causa real:</b> ${esc(r.causa)}${r.solucion?`<br><b>Solución:</b> ${esc(r.solucion)}`:""}</div><p>¿Habéis acertado? <button class="small ${S.caso.acierto==="si"?"on":""}" data-a="si">Sí</button> <button class="small ${S.caso.acierto==="parcial"?"on":""}" data-a="parcial">En parte</button> <button class="small ${S.caso.acierto==="no"?"on":""}" data-a="no">No</button></p>${S.caso.acierto?`<p class="big">${S.caso.acierto==="si"?pts:S.caso.acierto==="parcial"?Math.round(pts/2):0} puntos</p>`:""}`;
+   s.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{S.caso.acierto=b.dataset.a;save();showSol()})};
+  cc.querySelector("#rev").onclick=()=>{if(!S.caso.hipotesis.trim()){cc.querySelector("#sol").innerHTML=`<div class="msg bad">Escribid antes vuestra causa raíz.</div>`;return}S.caso.revelado=true;save();showSol()};
+  showSol();
+ }
+}
+
+function coevCaso(el,r){if(!el)return;if(!S.caso.revelado){el.innerHTML="";return}
+ el.innerHTML=`<div class="card"><h3>Coevaluación del caso del grupo ${esc(r.grupo||"")}</h3><p class="hint">Valorad con sinceridad y respeto el caso que os han preparado. Lo verá el grupo autor.</p><div id="evf"></div>
+ <div class="row" style="margin-top:10px"><button class="acc" id="gres">Generar código de resolución</button></div><div id="rout"></div></div>`;
+ evalForm(el.querySelector("#evf"),S.caso.evalCaso,CRIT_CASO,save);
+ el.querySelector("#gres").onclick=()=>{const o=el.querySelector("#rout");if(!evDone(S.caso.evalCaso,CRIT_CASO)){o.innerHTML=`<div class="msg bad">Puntuad los tres criterios antes de generar el código.</div>`;return}
+  const code=resolCode(r);o.innerHTML=`<p class="hint">Mandad este código por correo al grupo ${esc(r.grupo||"autor")}, con copia al profesor: lleva vuestro Ishikawa, vuestra causa y vuestra valoración del caso, y sirve para proyectar la exposición.</p><div class="code">${esc(code)}</div><button class="small" id="cp2">Copiar código</button>`;
+  o.querySelector("#cp2").onclick=e=>copy(code,e.target)}}
+function resRecibida(el){if(!el)return;const o=S.caso.resRec;
+ if(!o){el.innerHTML=`<div class="card"><h3>Resolución de vuestro caso</h3><p class="hint">Cuando el otro grupo lo resuelva, os mandará un código que empieza por RESOL-. Pegadlo aquí para ver cómo lo han resuelto y evaluarlo.</p><textarea id="rc" placeholder="RESOL-…"></textarea><button class="acc" id="rl" style="margin-top:8px">Cargar resolución</button><div id="re"></div></div>`;
+  el.querySelector("#rl").onclick=()=>{try{S.caso.resRec=loadResol(el.querySelector("#rc").value);save();resRecibida(el)}catch(e){el.querySelector("#re").innerHTML=`<div class="msg bad">El código no es válido. Comprobad que está completo.</div>`}};return}
+ el.innerHTML=`<div class="card"><h3>Resolución de vuestro caso</h3><div id="pv">${resolView(o,false)}</div><div class="row noprint" style="margin-top:8px"><button class="small" id="fs">Pantalla completa</button><button class="small ghost" id="ot">Cargar otra resolución</button></div></div>
+ <div class="card"><h3>Cómo han valorado vuestro caso</h3>${evalView(o.eval,CRIT_CASO)}</div>
+ <div class="card"><h3>Vuestra coevaluación de su resolución</h3><p class="hint">Valorad cómo han resuelto vuestro caso y cómo lo han expuesto.</p><div id="evr"></div></div>`;
+ el.querySelector("#fs").onclick=()=>fullscreen(el.querySelector("#pv"));
+ el.querySelector("#ot").onclick=()=>{S.caso.resRec=null;save();resRecibida(el)};
+ evalForm(el.querySelector("#evr"),S.caso.evalRes,CRIT_RES,save)}
+function vExpo(el){const L=S.caso.expo;
+ el.innerHTML=`<div class="card"><h3>Exposición de los casos</h3><p class="hint">Para el ordenador del aula. Pegad los códigos RESOL- de todos los grupos, uno por línea o todos seguidos. Cada grupo expone en 2 minutos el caso que ha resuelto; después el grupo autor revela la causa real y da su valoración en 30 segundos.</p><textarea id="ec" placeholder="RESOL-… RESOL-…"></textarea><div class="row" style="margin-top:8px"><button class="acc" id="el">Añadir</button><button class="ghost" id="ex">Vaciar la lista</button></div><div id="ee"></div></div><div id="elist"></div>`;
+ const draw=()=>{const d=el.querySelector("#elist");d.innerHTML=L.map((o,i)=>`<div class="card"><div class="row"><b>Grupo ${esc(o.grupoRes||"")} → caso del grupo ${esc(o.grupoAutor||"")}: ${esc(o.titulo||"")}</b><span style="margin-left:auto"></span><button class="small" data-s="${i}">Proyectar</button></div><div id="pj${i}" class="hide">${resolView(o,false)}<div class="row noprint" style="margin-top:8px"><button class="small acc" data-r="${i}">Revelar la causa real</button><button class="small" data-f="${i}">Pantalla completa</button></div></div></div>`).join("")||`<p class="hint">Todavía no hay resoluciones.</p>`;
+  d.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{d.querySelector("#pj"+b.dataset.s).classList.toggle("hide")});
+  d.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const i=+b.dataset.r,w=d.querySelector("#pj"+i);w.querySelector(".projbox").outerHTML=resolView(L[i],true)});
+  d.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>fullscreen(d.querySelector("#pj"+b.dataset.f)))};
+ el.querySelector("#el").onclick=()=>{const t=el.querySelector("#ec").value;const codes=t.match(/RESOL-[A-Za-z0-9+/=]+/g)||[];let bad=0;codes.forEach(c=>{try{L.push(loadResol(c))}catch(e){bad++}});save();el.querySelector("#ec").value="";el.querySelector("#ee").innerHTML=codes.length?`<div class="msg ${bad?"bad":"ok"}">${codes.length-bad} añadidas${bad?`, ${bad} no válidas`:""}.</div>`:`<div class="msg bad">No hay códigos RESOL-.</div>`;draw()};
+ el.querySelector("#ex").onclick=()=>{L.length=0;save();draw()};draw()}
+
+function copy(t,btn){const done=()=>{if(btn){btn.textContent="Copiado";setTimeout(()=>btn.textContent="Copiar",1500)}};if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done)}
+function fallbackCopy(t,done){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}
+function download(name,content,type){const b=new Blob([content],{type});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+
+
+/* ---------- Conclusiones ---------- */
+const CONCL={
+ pareto:{t:"4 · Conclusión",q:["¿Qué elementos concentran alrededor del 80 % y se cumple la regla 80/20?","¿Por cuál empezaríais y qué haríais con él (preventivo, AMFE, Ishikawa…)?","¿Cómo comprobaríais después que la mejora ha funcionado?"]},
+ smed:{t:"Conclusión",q:["¿Cuánto baja la parada en el paso 1 y en los pasos 2 y 3?","¿Qué mejora tiene más impacto y qué necesitaría (útiles, formación, inversión)?","¿Qué haría falta para bajar de 10 minutos?"]},
+ doe:{t:"Conclusión",q:["¿Qué factor influye más y cuánto cambia la respuesta?","¿Hay interacción? Explicadlo con el gráfico.","¿Los efectos son claros o del orden del ruido? ¿Qué combinación elegiríais?"]}};
+function conclCard(key,obj){const c=CONCL[key];return `<div class="card"><h3>${c.t}</h3><p class="hint">Responded en vuestras palabras:</p><ol class="hint" style="margin:4px 0 8px">${c.q.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><textarea id="concl" style="min-height:110px" placeholder="Vuestra conclusión">${esc(obj.conclusion||"")}</textarea></div>`}
+function bindConcl(m,obj){const t=m.querySelector("#concl");if(t)t.oninput=e=>{obj.conclusion=e.target.value;save()}}
+
+/* ---------- Pareto ---------- */
+function paretoCalc(p){
+ const rows=p.filas.map(f=>({c:String(f[0]||"").trim(),v:num(f[1])})).filter(r=>r.c&&Number.isFinite(r.v)&&r.v>=0);
+ const others=rows.filter(r=>/^otr[oa]s?\b/i.test(r.c)),main=rows.filter(r=>!/^otr[oa]s?\b/i.test(r.c)).sort((a,b)=>b.v-a.v);
+ const all=main.concat(others);const tot=all.reduce((s,r)=>s+r.v,0);let acc=0,vital=-1;
+ all.forEach((r,i)=>{acc+=r.v;r.p=tot?100*r.v/tot:0;r.a=tot?100*acc/tot:0;if(vital<0&&r.a>=79.999)vital=i});
+ all.forEach((r,i)=>r.vit=i<=vital);return{rows:all,tot,vital}}
+function paretoSVG(p,res){const R=res.rows;if(!R.length)return"";const W=1000,H=420,l=70,r=70,t=30,b=130,cw=(W-l-r)/R.length,mx=R[0]?Math.max(...R.map(x=>x.v)):1,tot=res.tot;
+ const y=v=>t+(H-t-b)*(1-v/tot),ya=a=>t+(H-t-b)*(1-a/100);const L=[`<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fff;border:1px solid #DDD8CE;border-radius:12px" role="img" aria-label="Diagrama de Pareto">`];
+ for(let k=0;k<=4;k++){const yy=t+(H-t-b)*k/4;L.push(`<line x1="${l}" y1="${yy}" x2="${W-r}" y2="${yy}" stroke="#EEE"/><text x="${l-8}" y="${yy+4}" text-anchor="end" font-size="12" fill="#5A6470">${fmt(tot*(1-k/4),0)}</text><text x="${W-r+8}" y="${yy+4}" font-size="12" fill="#1F4E7E">${100-25*k} %</text>`)}
+ L.push(`<line x1="${l}" y1="${ya(80)}" x2="${W-r}" y2="${ya(80)}" stroke="#1F4E7E" stroke-dasharray="6 5"/><text x="${W-r-4}" y="${ya(80)-6}" text-anchor="end" font-size="12" fill="#1F4E7E" font-weight="700">80 %</text>`);
+ R.forEach((d,i)=>{const x=l+i*cw+cw*.12,w=cw*.76;L.push(`<rect x="${x}" y="${y(d.v)}" width="${w}" height="${H-b-y(d.v)}" fill="${d.vit?"#E57A35":"#B9C2CC"}"/><text x="${x+w/2}" y="${y(d.v)-5}" text-anchor="middle" font-size="12" fill="#1C2530">${fmt(d.v,d.v%1?1:0)}</text>`);
+  const lab=d.c.length>22?d.c.slice(0,21)+"…":d.c;L.push(`<text transform="translate(${x+w/2},${H-b+14}) rotate(35)" font-size="12" fill="#1C2530">${esc(lab)}</text>`)});
+ L.push(`<polyline fill="none" stroke="#1F4E7E" stroke-width="3" points="${R.map((d,i)=>`${l+i*cw+cw/2},${ya(d.a)}`).join(" ")}"/>`);
+ R.forEach((d,i)=>L.push(`<circle cx="${l+i*cw+cw/2}" cy="${ya(d.a)}" r="4.5" fill="#1F4E7E"/>`));
+ L.push(`<line x1="${l}" y1="${H-b}" x2="${W-r}" y2="${H-b}" stroke="#1C2530"/></svg>`);return L.join("")}
+function vPareto(m){const p=S.pareto;
+ m.innerHTML=`<div class="card"><h2>Diagrama de Pareto</h2><p class="hint">Escribe las causas y su valor (minutos, horas, euros, nº de averías…). La app las ordena de mayor a menor, dejando «Otros» al final, y calcula el % y el % acumulado.</p>
+ <div class="row noprint"><button data-p="envasado">Ejemplo: línea de envasado</button><button data-p="robot" class="acc">Ejercicio 2.5: robot de pintura</button><button data-p="torno">Torno CNC del tema</button><button id="clr" class="ghost">Vaciar</button></div>
+ <div class="grid2"><div><label>Título</label><input id="tit" value="${esc(p.titulo)}"></div><div><label>Unidad</label><input id="uni" value="${esc(p.unidad)}" placeholder="min, h, €, nº"></div></div></div>
+ <div class="grid2"><div class="card"><h3>1 · Datos</h3><div id="dat"></div><button class="small" id="add">+ Añadir causa</button></div>
+ <div class="card"><h3>Antes de calcular: vuestra intuición</h3><div id="intu"></div></div></div>
+ <div class="grid2"><div class="card"><h3>2 · Ordenados, % y % acumulado</h3><div id="tab" class="tbl-wrap"></div></div></div>
+ <div class="card"><h3>Intuición frente a datos</h3><div id="cmp"></div></div></div>
+ <div class="card"><h3>3 · Diagrama</h3><div id="ch"></div><div id="con"></div></div>${conclCard("pareto",p)}`;
+ bindConcl(m,p);
+ m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const pr=PARETO_PRESETS[b.dataset.p];S.pareto={titulo:pr.titulo,unidad:pr.unidad,filas:pr.filas.map(f=>[f[0],f[1]]),intu:{sel:[],fijada:false}};save();vPareto(m)});
+ m.querySelector("#clr").onclick=()=>{S.pareto={titulo:"",unidad:"min",filas:[["",""]],intu:{sel:[],fijada:false}};save();vPareto(m)};
+ m.querySelector("#tit").oninput=e=>{p.titulo=e.target.value;save()};m.querySelector("#uni").oninput=e=>{p.unidad=e.target.value;save();out()};
+ const dat=()=>{const d=m.querySelector("#dat");d.innerHTML=p.filas.map((f,i)=>`<div class="row" style="margin-bottom:5px;flex-wrap:nowrap"><input data-i="${i}" data-c="0" value="${esc(f[0])}" placeholder="Causa" style="flex:1;width:auto"><input data-i="${i}" data-c="1" value="${esc(f[1])}" placeholder="Valor" inputmode="decimal" style="width:90px"><button class="small" data-d="${i}">🗑</button></div>`).join("");
+  d.querySelectorAll("input").forEach(inp=>inp.oninput=e=>{p.filas[+inp.dataset.i][+inp.dataset.c]=e.target.value;save();if(!p.intu.fijada&&+inp.dataset.c===0)intu();out()});
+  d.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{p.filas.splice(+b.dataset.d,1);if(!p.filas.length)p.filas.push(["",""]);save();dat();out()})};
+ m.querySelector("#add").onclick=()=>{p.filas.push(["",""]);save();dat()};
+ p.intu=p.intu||{sel:[],fijada:false};
+ const intu=()=>{const el=m.querySelector("#intu"),I=p.intu;const names=p.filas.map(f=>String(f[0]||"").trim()).filter(x=>x&&!/^otr[oa]s?\b/i.test(x));
+  if(I.fijada){el.innerHTML=`<p>Vuestra intuición: <b>${I.sel.map(esc).join(", ")||"sin marcar"}</b></p><p class="hint">Fijada. Ahora mirad los datos ordenados.</p><button class="small ghost" id="ire">Cambiar la intuición</button>`;el.querySelector("#ire").onclick=()=>{I.fijada=false;save();intu();out()};return}
+  el.innerHTML=`<p class="hint">Sin calcular nada, marcad los 3 elementos que creéis que suman alrededor del 80 %. Después lo comparáis con los datos.</p><div class="row">${names.map(n=>`<button class="small ${I.sel.includes(n)?"on":""}" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><div class="row" style="margin-top:10px"><button class="acc" id="ifx" ${I.sel.length?"":"disabled"}>Fijar la intuición (${I.sel.length}/3)</button></div>`;
+  el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const n=b.dataset.n,i=I.sel.indexOf(n);if(i>=0)I.sel.splice(i,1);else if(I.sel.length<3)I.sel.push(n);save();intu()});
+  const fx=el.querySelector("#ifx");if(fx)fx.onclick=()=>{I.fijada=true;save();intu();out()}};
+ const out=()=>{const res=paretoCalc(p),u=esc(p.unidad||"");
+  if(!p.intu.fijada){["#tab","#ch","#con","#cmp"].forEach(q=>m.querySelector(q).innerHTML=`<p class="hint">Se muestra cuando fijéis vuestra intuición.</p>`);return}
+  {const top=res.rows.filter(r=>!/^otr[oa]s?\b/i.test(r.c)).slice(0,3),vit=top.map(r=>r.c),acc=top.reduce((a,r)=>a+r.p,0),hit=p.intu.sel.filter(x=>vit.includes(x)).length;m.querySelector("#cmp").innerHTML=res.rows.length?`<p>Los 3 que más pesan según los datos: <b>${vit.map(esc).join(", ")}</b> (suman el ${fmt(acc,0)} %)</p><p>Vuestra intuición: <b>${p.intu.sel.map(esc).join(", ")||"sin marcar"}</b></p><div class="msg ${hit===3?"ok":""}">Coincidís en <b>${hit} de 3</b>.</div>`:""}
+  m.querySelector("#tab").innerHTML=res.rows.length?`<table><tr><th>Causa</th><th class="n">${u}</th><th class="n">%</th><th class="n">% acum.</th></tr>${res.rows.map(r=>`<tr style="${r.vit?"background:#FFF4EB":""}"><td>${esc(r.c)}</td><td class="n">${fmt(r.v,r.v%1?1:0)}</td><td class="n">${fmt(r.p)}</td><td class="n"><b>${fmt(r.a)}</b></td></tr>`).join("")}<tr><td><b>Total</b></td><td class="n"><b>${fmt(res.tot,res.tot%1?1:0)}</b></td><td class="n">100</td><td></td></tr></table><p class="hint">% = valor ÷ total × 100 · % acumulado = suma de los % hasta esa fila</p>`:`<p class="hint">Añade datos.</p>`;
+  m.querySelector("#ch").innerHTML=paretoSVG(p,res);
+  const n=res.vital+1,N=res.rows.length;m.querySelector("#con").innerHTML=N?`<div class="msg"><b>Conclusión:</b> ${n} de ${N} causas (${fmt(100*n/N,0)} % de las causas) explican el ${fmt(res.rows[res.vital].a,0)} % del total. ${Math.abs(100*n/N-20)<=12?"Se cumple aproximadamente la regla 80/20.":"No es exactamente 80/20, pero pocas causas concentran la mayor parte."} Las barras naranjas son las causas prioritarias.</div>`:""};
+ dat();intu();out();}
+
+/* ---------- SMED ---------- */
+function vSmed(m){const s=S.smed;
+ m.innerHTML=`<div class="card"><h2>SMED · cambio de troquel de la OP10</h2><p class="hint">1 · Marca cada tarea como interna (solo con la prensa parada) o externa (con la prensa en marcha). 2 · Para las internas, propone una mejora y el tiempo nuevo. La app calcula la parada en cada paso.</p>
+ <div class="row noprint"><button id="chk" class="acc">Comprobar la clasificación</button><button id="rst" class="ghost">Reiniciar con las tareas de la OP10</button><button id="add">+ Añadir tarea</button></div><div id="msg"></div></div>
+ <div class="card tbl-wrap"><table id="tb"></table></div><div class="grid3" id="kp"></div><div class="card" id="bars"></div>${conclCard("smed",s)}`;
+ bindConcl(m,s);
+ const tb=m.querySelector("#tb");
+ const draw=()=>{tb.innerHTML=`<tr><th>#</th><th>Tarea</th><th class="n">Min</th><th>Tipo</th><th>Mejora propuesta</th><th class="n">Min después</th><th></th></tr>`+s.tareas.map((t,i)=>`<tr><td>${i+1}</td><td><input data-i="${i}" data-k="t" value="${esc(t.t)}"></td><td class="n"><input data-i="${i}" data-k="min" value="${esc(t.min)}" style="width:64px" inputmode="decimal"></td>
+  <td><select data-i="${i}" data-k="tipo" style="width:120px"><option value="">—</option><option value="I" ${t.tipo==="I"?"selected":""}>Interna</option><option value="E" ${t.tipo==="E"?"selected":""}>Externa</option></select></td>
+  <td><input data-i="${i}" data-k="mejora" value="${esc(t.mejora)}" placeholder="${t.tipo==="E"?"Antes o después de la parada":"Útil, estándar, parámetros…"}"></td><td class="n"><input data-i="${i}" data-k="nuevo" value="${esc(t.nuevo)}" style="width:64px" ${t.tipo==="E"?"disabled":""} inputmode="decimal"></td><td><button class="small" data-d="${i}">🗑</button></td></tr>`).join("");
+  tb.querySelectorAll("input,select").forEach(inp=>{inp[inp.tagName==="SELECT"?"onchange":"oninput"]=e=>{s.tareas[+inp.dataset.i][inp.dataset.k]=e.target.value;save();if(inp.tagName==="SELECT")draw();kp()}});
+  tb.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{s.tareas.splice(+b.dataset.d,1);s.preset="";save();draw();kp()})};
+ const kp=()=>{const t=s.tareas;const p0=t.reduce((a,x)=>a+(num(x.min)||0),0);const sin=t.filter(x=>!x.tipo).length;const p1=t.filter(x=>x.tipo==="I").reduce((a,x)=>a+(num(x.min)||0),0);
+  const p2=t.filter(x=>x.tipo==="I").reduce((a,x)=>a+(Number.isFinite(num(x.nuevo))?num(x.nuevo):(num(x.min)||0)),0);
+  m.querySelector("#kp").innerHTML=`<div class="kpi"><div class="hint" style="color:#C9D2DC">Paso 0 · tiempo actual</div><div class="big">${fmt(p0,0)} min</div></div><div class="kpi"><div class="hint" style="color:#C9D2DC">Paso 1 · solo internas</div><div class="big">${sin?"–":fmt(p1,0)+" min"}</div>${sin?`<div class="hint" style="color:#C9D2DC">Faltan ${sin} tareas por clasificar</div>`:""}</div><div class="kpi"><div class="hint" style="color:#C9D2DC">Pasos 2 y 3 · con mejoras</div><div class="big">${sin?"–":fmt(p2,0)+" min"}</div>${!sin&&p0?`<div class="hint" style="color:#C9D2DC">${fmt(100*(1-p2/p0),0)} % menos de parada</div>`:""}</div>`;
+  const mx=Math.max(p0,1);m.querySelector("#bars").innerHTML=sin?"":`<h3>Tiempo de parada</h3>${[["Paso 0",p0,"#B9C2CC"],["Paso 1",p1,"#3A6FA3"],["Pasos 2 y 3",p2,"#E57A35"]].map(b=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><div style="width:110px">${b[0]}</div><div style="flex:1;background:#EEE;border-radius:6px"><div style="width:${100*b[1]/mx}%;background:${b[2]};height:26px;border-radius:6px"></div></div><div style="width:70px;text-align:right"><b>${fmt(b[1],0)}</b> min</div></div>`).join("")}<p class="hint">Para bajar de 10 minutos, como pide SMED, haría falta seguir perfeccionando: trabajo en paralelo, carro de cambio rápido, mesa móvil…</p>`};
+ m.querySelector("#chk").onclick=()=>{const msg=m.querySelector("#msg");if(s.preset!=="op10"){msg.innerHTML=`<div class="msg">La comprobación automática solo funciona con las tareas originales de la OP10.</div>`;return}
+  let ok=0,sin=0;const bad=[];s.tareas.forEach((t,i)=>{if(!t.tipo)sin++;else if(t.tipo===SMED_OP10[i][2])ok++;else bad.push(i+1)});
+  msg.innerHTML=`<div class="msg ${bad.length||sin?"bad":"ok"}">${ok} de ${s.tareas.length} bien clasificadas.${sin?` ${sin} sin clasificar.`:""}${bad.length?` Revisad las tareas ${bad.join(", ")}.`:""}</div>`};
+ m.querySelector("#rst").onclick=()=>{S.smed={titulo:"Cambio de troquel de la OP10",tareas:SMED_OP10.map(t=>({t:t[0],min:t[1],tipo:"",mejora:"",nuevo:""})),preset:"op10"};save();vSmed(m)};
+ m.querySelector("#add").onclick=()=>{s.tareas.push({t:"",min:"",tipo:"",mejora:"",nuevo:""});s.preset="";save();draw();kp()};
+ draw();kp();}
+
+/* ---------- DoE ---------- */
+const COMB=[["--","bajo","bajo"],["+-","alto","bajo"],["-+","bajo","alto"],["++","alto","alto"]];
+function doeCalc(d){const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;const vals={},mu={},vr={};let ssw=0,dfw=0,full=true;
+ COMB.forEach(c=>{const v=(d.datos[c[0]]||[]).slice(0,d.rep).map(num).filter(Number.isFinite);vals[c[0]]=v;if(v.length<d.rep)full=false;mu[c[0]]=mean(v);
+  if(v.length>1){const m=mu[c[0]];const ss=v.reduce((s,x)=>s+(x-m)**2,0);vr[c[0]]=ss/(v.length-1);ssw+=ss;dfw+=v.length-1}else vr[c[0]]=NaN});
+ const A=(mu["+-"]+mu["++"])/2-(mu["--"]+mu["-+"])/2,B=(mu["-+"]+mu["++"])/2-(mu["--"]+mu["+-"])/2,AB=((mu["++"]+mu["--"])-(mu["+-"]+mu["-+"]))/2;
+ const s2=dfw?ssw/dfw:NaN,N=4*d.rep,se=Number.isFinite(s2)?2*Math.sqrt(s2/N):NaN;return{vals,mu,vr,A,B,AB,s2,se,full,N}}
+function doeSVG(d,r){if(![r.mu["--"],r.mu["+-"],r.mu["-+"],r.mu["++"]].every(Number.isFinite))return"";const all=[r.mu["--"],r.mu["+-"],r.mu["-+"],r.mu["++"]];let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.15||1;lo-=pad;hi+=pad;
+ const W=520,H=300,l=60,rr=150,t=20,b=50,X=i=>l+i*(W-l-rr),Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:560px;background:#fff;border:1px solid #DDD8CE;border-radius:12px" role="img" aria-label="Gráfico de interacción">
+ <line x1="${l}" y1="${H-b}" x2="${W-rr}" y2="${H-b}" stroke="#1C2530"/><line x1="${l}" y1="${t}" x2="${l}" y2="${H-b}" stroke="#1C2530"/>
+ <text x="${X(0)}" y="${H-b+18}" text-anchor="middle" font-size="12">${esc(d.A.lo)}</text><text x="${X(1)}" y="${H-b+18}" text-anchor="middle" font-size="12">${esc(d.A.hi)}</text><text x="${(X(0)+X(1))/2}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="700">${esc(d.A.n)}</text>
+ <text x="14" y="${t+10}" font-size="11" fill="#5A6470">${esc(d.unidad)}</text>
+ <polyline points="${X(0)},${Y(r.mu["--"])} ${X(1)},${Y(r.mu["+-"])}" stroke="#3A6FA3" stroke-width="3" fill="none"/><polyline points="${X(0)},${Y(r.mu["-+"])} ${X(1)},${Y(r.mu["++"])}" stroke="#E57A35" stroke-width="3" fill="none"/>
+ ${[["--",0,"#3A6FA3"],["+-",1,"#3A6FA3"],["-+",0,"#E57A35"],["++",1,"#E57A35"]].map(p=>`<circle cx="${X(p[1])}" cy="${Y(r.mu[p[0]])}" r="5" fill="${p[2]}"/><text x="${X(p[1])+(p[1]?8:-8)}" y="${Y(r.mu[p[0]])+4}" font-size="11" text-anchor="${p[1]?"start":"end"}">${fmt(r.mu[p[0]],2)}</text>`).join("")}
+ <text x="${W-rr+20}" y="${t+30}" font-size="12" fill="#3A6FA3" font-weight="700">${esc(d.B.n)}:</text><text x="${W-rr+20}" y="${t+48}" font-size="12" fill="#3A6FA3">— ${esc(d.B.lo)}</text><text x="${W-rr+20}" y="${t+66}" font-size="12" fill="#E57A35">— ${esc(d.B.hi)}</text></svg>`}
+function vDoe(m){const d=S.doe;
+ m.innerHTML=`<div class="card"><h2>Diseño de experimentos · factorial 2²</h2><p class="hint">Dos factores con dos niveles cada uno: 4 combinaciones. Con r réplicas, el número de ensayos es 2 × 2 × r.</p>
+ <div class="row noprint"><button data-p="heli" class="acc">Helicóptero de papel</button><button data-p="grietas">Ejemplo: grietas en la OP10</button></div>
+ <div class="grid3"><div><label>Factor A</label><input data-f="A.n" value="${esc(d.A.n)}"><div class="row" style="flex-wrap:nowrap;margin-top:4px"><input data-f="A.lo" value="${esc(d.A.lo)}" placeholder="Nivel bajo"><input data-f="A.hi" value="${esc(d.A.hi)}" placeholder="Nivel alto"></div></div>
+ <div><label>Factor B</label><input data-f="B.n" value="${esc(d.B.n)}"><div class="row" style="flex-wrap:nowrap;margin-top:4px"><input data-f="B.lo" value="${esc(d.B.lo)}" placeholder="Nivel bajo"><input data-f="B.hi" value="${esc(d.B.hi)}" placeholder="Nivel alto"></div></div>
+ <div><label>Respuesta y unidad</label><input data-f="resp" value="${esc(d.resp)}"><div class="row" style="flex-wrap:nowrap;margin-top:4px"><input data-f="unidad" value="${esc(d.unidad)}" placeholder="Unidad" style="width:90px"><select id="rep" style="width:auto">${[1,2,3,4,5].map(n=>`<option ${n==d.rep?"selected":""} value="${n}">${n} réplica${n>1?"s":""}</option>`).join("")}</select></div></div></div>
+ <p><b id="nens"></b></p></div>
+ <div class="card"><h3>Orden aleatorio de los ensayos</h3><p class="hint">Hacer los ensayos en orden aleatorio evita que algo que cambia con el tiempo (cansancio, corrientes de aire, temperatura) afecte solo a una combinación.</p><button id="ord" class="noprint">Sortear el orden</button><div id="ordv"></div></div>
+ <div class="card tbl-wrap"><h3>Resultados</h3><table id="dt"></table></div>
+ <div class="grid2"><div class="card" id="res"></div><div class="card"><h3>Gráfico de interacción</h3><div id="gi"></div><p class="hint">Líneas paralelas: no hay interacción. Líneas que se cruzan o se separan mucho: hay interacción.</p></div></div><div class="card" id="conf"></div>${conclCard("doe",d)}`;
+ bindConcl(m,d);
+ m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=JSON.parse(JSON.stringify(DOE_PRESETS[b.dataset.p]));p.datos=p.datos||{"--":[],"+-":[],"-+":[],"++":[]};p.orden=[];p.conf={a:"",b:"",datos:["","",""],final:""};S.doe=p;save();vDoe(m)});
+ m.querySelectorAll("[data-f]").forEach(i=>i.oninput=e=>{const k=i.dataset.f.split(".");if(k.length>1)d[k[0]][k[1]]=e.target.value;else d[k[0]]=e.target.value;save();table();calc()});
+ m.querySelector("#rep").onchange=e=>{d.rep=+e.target.value;d.orden=[];save();vDoe(m)};
+ const ordv=()=>{m.querySelector("#nens").textContent=`2 × 2 × ${d.rep} = ${4*d.rep} ensayos`;const o=m.querySelector("#ordv");o.innerHTML=d.orden&&d.orden.length?`<ol style="columns:3;margin:8px 0">${d.orden.map(x=>{const c=COMB.find(c=>c[0]===x[0]);return `<li>${esc(d.A.n)}: <b>${esc(c[1]==="alto"?d.A.hi:d.A.lo)}</b> · ${esc(d.B.n)}: <b>${esc(c[2]==="alto"?d.B.hi:d.B.lo)}</b> (réplica ${x[1]})</li>`}).join("")}</ol>`:""};
+ m.querySelector("#ord").onclick=()=>{const l=[];COMB.forEach(c=>{for(let r=1;r<=d.rep;r++)l.push([c[0],r])});d.orden=shuffle(l);save();ordv()};
+ const table=()=>{const t=m.querySelector("#dt");t.innerHTML=`<tr><th>${esc(d.A.n)}</th><th>${esc(d.B.n)}</th>${Array.from({length:d.rep},(_,i)=>`<th class="n">Réplica ${i+1}</th>`).join("")}<th class="n">Media</th><th class="n">Varianza</th></tr>`+COMB.map(c=>`<tr><td>${esc(c[1]==="alto"?d.A.hi:d.A.lo)}</td><td>${esc(c[2]==="alto"?d.B.hi:d.B.lo)}</td>${Array.from({length:d.rep},(_,i)=>`<td class="n"><input data-c="${c[0]}" data-i="${i}" value="${esc((d.datos[c[0]]||[])[i]??"")}" style="width:80px" inputmode="decimal"></td>`).join("")}<td class="n" data-mu="${c[0]}"></td><td class="n" data-vr="${c[0]}"></td></tr>`).join("");
+  t.querySelectorAll("input").forEach(inp=>inp.oninput=e=>{const a=d.datos[inp.dataset.c]=d.datos[inp.dataset.c]||[];a[+inp.dataset.i]=e.target.value;save();calc()})};
+ const calc=()=>{const r=doeCalc(d);COMB.forEach(c=>{const a=m.querySelector(`[data-mu="${c[0]}"]`),b=m.querySelector(`[data-vr="${c[0]}"]`);if(a)a.innerHTML=`<b>${fmt(r.mu[c[0]],2)}</b>`;if(b)b.textContent=fmt(r.vr[c[0]],3)});
+  const R=m.querySelector("#res");if(!r.full){R.innerHTML=`<h3>Efectos</h3><p class="hint">Completa todos los resultados para calcular los efectos.</p>`;m.querySelector("#gi").innerHTML=doeSVG(d,r);return}
+  const u=esc(d.unidad),cl=e=>Number.isFinite(r.se)&&r.se>0?(Math.abs(e)>2*r.se?`<span class="ok">claro</span>`:`<span class="warn">dudoso, del orden del ruido</span>`):"";
+  const best=COMB.reduce((b,c)=>b===null||r.mu[c[0]]>r.mu[b[0]]?c:b,null),worst=COMB.reduce((b,c)=>b===null||r.mu[c[0]]<r.mu[b[0]]?c:b,null);
+  const big=Math.abs(r.A)>=Math.abs(r.B)?d.A.n:d.B.n;
+  R.innerHTML=`<h3>Efectos</h3><table><tr><td>Efecto de <b>${esc(d.A.n)}</b></td><td class="n"><b>${fmt(r.A,2)}</b> ${u}</td><td>${cl(r.A)}</td></tr><tr><td>Efecto de <b>${esc(d.B.n)}</b></td><td class="n"><b>${fmt(r.B,2)}</b> ${u}</td><td>${cl(r.B)}</td></tr><tr><td>Interacción A × B</td><td class="n"><b>${fmt(r.AB,2)}</b> ${u}</td><td>${cl(r.AB)}</td></tr></table>
+  <p class="hint">Efecto = media en el nivel alto − media en el nivel bajo. Interacción = [(alto,alto) + (bajo,bajo) − (alto,bajo) − (bajo,alto)] ÷ 2.${Number.isFinite(r.se)?` Varianza del ruido (media de las varianzas de las réplicas): ${fmt(r.s2,3)}. Error típico de cada efecto: ${fmt(r.se,2)} ${u}; un efecto mayor que el doble se considera claro.`:" Con una sola réplica no se puede estimar el ruido."}</p>
+  <div class="msg"><b>Conclusión:</b> el factor que más influye es <b>${esc(big)}</b>. ${Math.abs(r.AB)<0.25*Math.max(Math.abs(r.A),Math.abs(r.B))?"La interacción es pequeña: cada factor se puede ajustar por separado.":"Hay interacción: el efecto de un factor depende del nivel del otro, así que hay que elegir la combinación."} Valor más alto: ${esc(best[1]==="alto"?d.A.hi:d.A.lo)} + ${esc(best[2]==="alto"?d.B.hi:d.B.lo)} (${fmt(r.mu[best[0]],2)} ${u}). Valor más bajo: ${esc(worst[1]==="alto"?d.A.hi:d.A.lo)} + ${esc(worst[2]==="alto"?d.B.hi:d.B.lo)} (${fmt(r.mu[worst[0]],2)} ${u}).</div>`;
+  m.querySelector("#gi").innerHTML=doeSVG(d,r);conf(r)};
+ const conf=(r)=>{const el=m.querySelector("#conf");d.conf=d.conf||{a:"",b:"",datos:["","",""],final:""};const C=d.conf;
+  if(!r.full){el.innerHTML=`<h3>Prueba de confirmación</h3><p class="hint">Completad los resultados para elegir vuestro mejor diseño.</p>`;return}
+  const key=(C.a==="hi"?"+":C.a==="lo"?"-":"")+(C.b==="hi"?"+":C.b==="lo"?"-":"");const pred=key.length===2?r.mu[key]:NaN;
+  const v=C.datos.map(num).filter(Number.isFinite),mc=v.length?v.reduce((a,x)=>a+x,0)/v.length:NaN,dif=Number.isFinite(mc)&&Number.isFinite(pred)&&pred?100*(mc-pred)/pred:NaN;
+  el.innerHTML=`<h3>Prueba de confirmación · el lanzamiento final</h3><p class="hint">Paso 8 del método: elegid la combinación que mejor resultado da según vuestros datos, construidla y comprobad que se cumple lo que predice el experimento.</p>
+  <div class="grid3"><div><label>${esc(d.A.n)}</label><select id="ca"><option value="">Elegid…</option><option value="lo" ${C.a==="lo"?"selected":""}>${esc(d.A.lo)}</option><option value="hi" ${C.a==="hi"?"selected":""}>${esc(d.A.hi)}</option></select></div>
+  <div><label>${esc(d.B.n)}</label><select id="cb"><option value="">Elegid…</option><option value="lo" ${C.b==="lo"?"selected":""}>${esc(d.B.lo)}</option><option value="hi" ${C.b==="hi"?"selected":""}>${esc(d.B.hi)}</option></select></div>
+  <div><label>Predicción del experimento</label><div class="big" style="font-size:26px">${Number.isFinite(pred)?fmt(pred,2)+" "+esc(d.unidad):"–"}</div></div></div>
+  <label>3 lanzamientos de confirmación (${esc(d.unidad)})</label><div class="row" style="flex-wrap:nowrap">${C.datos.map((x,i)=>`<input data-ci="${i}" value="${esc(x)}" inputmode="decimal" style="width:100px">`).join("")}</div>
+  <div id="cres">${Number.isFinite(dif)?`<div class="msg ${Math.abs(dif)<=10?"ok":"bad"}">Media de la confirmación: <b>${fmt(mc,2)} ${esc(d.unidad)}</b> · diferencia con la predicción: <b>${fmt(Math.abs(dif)<0.5?0:dif,0)} %</b>. ${Math.abs(dif)<=10?"El experimento predice bien: se confirma la mejora.":"Lejos de lo previsto: revisad el ruido, el lanzamiento o si el modelo se ha construido igual."}</div>`:""}</div>
+  <label>Resultado en el lanzamiento final de la clase (${esc(d.unidad)})</label><input id="cfin" value="${esc(C.final)}" inputmode="decimal" style="width:140px">`;
+  el.querySelector("#ca").onchange=e=>{C.a=e.target.value;save();conf(r)};el.querySelector("#cb").onchange=e=>{C.b=e.target.value;save();conf(r)};
+  el.querySelectorAll("[data-ci]").forEach(inp=>inp.onchange=e=>{C.datos[+inp.dataset.ci]=e.target.value;save();conf(r)});
+  el.querySelector("#cfin").oninput=e=>{C.final=e.target.value;save()}};
+ ordv();table();calc();}
+
+/* ---------- TPM ---------- */
+function vTpm(m){const t=S.tpm;
+ m.innerHTML=`<div class="card"><h2>Los 12 pasos de la implantación del TPM</h2><p class="hint">Ordena los pasos con las flechas y elige la fase de cada uno. Después, comprueba.</p><div class="row noprint"><button class="acc" id="chk">Comprobar</button><button id="mix" class="ghost">Mezclar de nuevo</button></div><div id="msg"></div></div><div class="card" id="lst"></div>`;
+ const L=m.querySelector("#lst");
+ const draw=()=>{L.innerHTML=t.orden.map((id,i)=>{const s=TPM_STEPS.find(x=>x.id===id);const cls=t.comprobado?(s.id===i+1&&+t.fases[id]===s.f?"good":"wrong"):"";return `<div class="tpm-item ${cls}"><div class="pos">${i+1}</div><div class="txt">${esc(s.t)}</div><select data-id="${id}"><option value="">Fase…</option>${[1,2,3].map(f=>`<option value="${f}" ${+t.fases[id]===f?"selected":""}>${FASES[f]}</option>`).join("")}</select><button class="small" data-u="${i}" ${i?"":"disabled"}>↑</button><button class="small" data-dn="${i}" ${i<11?"":"disabled"}>↓</button></div>`}).join("");
+  L.querySelectorAll("select").forEach(s=>s.onchange=e=>{t.fases[s.dataset.id]=e.target.value;t.comprobado=false;save();draw()});
+  L.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const i=+b.dataset.u;[t.orden[i-1],t.orden[i]]=[t.orden[i],t.orden[i-1]];t.comprobado=false;save();draw()});
+  L.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;[t.orden[i+1],t.orden[i]]=[t.orden[i],t.orden[i+1]];t.comprobado=false;save();draw()})};
+ m.querySelector("#chk").onclick=()=>{t.comprobado=true;const po=t.orden.filter((id,i)=>id===i+1).length,fa=TPM_STEPS.filter(s=>+t.fases[s.id]===s.f).length;if(!t.primer)t.primer={ok:TPM_STEPS.filter((st,i)=>t.orden[i]===st.id&&+t.fases[st.id]===st.f).length};save();draw();
+  m.querySelector("#msg").innerHTML=`<div class="msg ${po===12&&fa===12?"ok":"bad"}">Posición correcta: <b>${po} de 12</b> · Fase correcta: <b>${fa} de 12</b>. ${po===12&&fa===12?"¡Perfecto!":"Los pasos en rojo tienen la posición o la fase mal."}</div>`};
+ m.querySelector("#mix").onclick=()=>{S.tpm={orden:shuffle(TPM_STEPS.map(s=>s.id)),fases:{},comprobado:false,primer:S.tpm.primer};save();vTpm(m)};
+ draw();}
+
+/* ---------- Lecciones aprendidas ---------- */
+const LF=[["intervencion","Intervención o proyecto"],["paso","Qué pasó"],["causa","Causa"],["repetir","Qué funcionó y hay que repetir"],["evitar","Qué no funcionó y hay que evitar"],["recomendacion","Recomendación para la organización"],["afecta","A quién afecta (secciones, equipos, puestos)"]];
+function vLecc(m){m.innerHTML=`<div class="card"><h2>Lecciones aprendidas</h2><p class="hint">Después del debate, documentad las lecciones en las que el grupo esté de acuerdo. Una ficha por lección.</p><button class="noprint" id="add">+ Nueva ficha</button></div><div id="fl"></div>`;
+ const fl=m.querySelector("#fl");const draw=()=>{fl.innerHTML=S.lecc.map((f,i)=>`<div class="card"><div class="row"><h3 style="margin:0">Lección ${i+1}</h3><button class="small ghost noprint" data-d="${i}" style="margin-left:auto">Borrar</button></div><div class="grid2">${LF.map(k=>`<div><label>${k[1]}</label><textarea data-i="${i}" data-k="${k[0]}">${esc(f[k[0]])}</textarea></div>`).join("")}</div></div>`).join("");
+  fl.querySelectorAll("textarea").forEach(x=>x.oninput=e=>{S.lecc[+x.dataset.i][x.dataset.k]=e.target.value;save()});
+  fl.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.lecc.splice(+b.dataset.d,1);save();draw()})};
+ m.querySelector("#add").onclick=()=>{S.lecc.push(Object.fromEntries(LF.map(k=>[k[0],""])));save();draw()};draw();}
+
+
+/* ---------- Entrega ---------- */
+function checks(){const ic=M6.reduce((s,mm)=>s+(S.ish.causas[mm[0]]||[]).filter(c=>c.t.trim()).length,0),ip=M6.reduce((s,mm)=>s+(S.ish.causas[mm[0]]||[]).filter(c=>c.t.trim()&&c.st==="prob").length,0);
+ const pr=paretoCalc(S.pareto).rows.length;const sm=S.smed.tareas.filter(t=>!t.tipo).length;const dr=doeCalc(S.doe);
+ return[["Ishikawa: problema definido",!!S.ish.problema.trim()],["Ishikawa: al menos 8 causas",ic>=8],["Ishikawa: causas probables marcadas",ip>=1],
+  ["Caso cruzado: caso inventado",!!(S.caso.autor.titulo&&S.caso.autor.causa)],["Caso cruzado: caso de otro grupo resuelto",!!S.caso.revelado],["Caso cruzado: coevaluación del caso recibido",evDone(S.caso.evalCaso,CRIT_CASO)],["Caso cruzado: coevaluación de la resolución de vuestro caso",evDone(S.caso.evalRes,CRIT_RES)],
+  ["Pareto: al menos 5 causas",pr>=5],["Pareto: conclusión escrita",!!(S.pareto.conclusion||"").trim()],["SMED: todas las tareas clasificadas",sm===0],["SMED: conclusión escrita",!!(S.smed.conclusion||"").trim()],["Diseño de experimentos: resultados completos",dr.full],["Diseño de experimentos: conclusión escrita",!!(S.doe.conclusion||"").trim()],
+  ["TPM: 12 pasos con fase",Object.values(S.tpm.fases).filter(Boolean).length===12],["Lecciones aprendidas: una ficha completa",S.lecc.some(f=>f.paso&&f.recomendacion)]]}
+function vEntrega(m){const ck=checks();
+ m.innerHTML=`<div class="card"><h2>Entrega</h2><div class="grid2"><div>${ck.map(c=>`<div class="check"><span class="${c[1]?"ok":"bad"}">${c[1]?"✓ Hecho":"Falta"}</span> ${esc(c[0])}</div>`).join("")}</div>
+ <div><p>Descarga el informe y súbelo a la tarea de Classroom. El mismo archivo sirve para seguir trabajando en otro ordenador.</p><div class="row"><button class="acc" id="dl">Descargar informe (.html)</button><button id="pr">Imprimir o guardar en PDF</button></div>
+ <label>Abrir un informe guardado</label><input type="file" id="f" accept=".html,.json"><div id="er"></div>
+ <p class="hint" style="margin-top:14px"><button class="small ghost" id="rs">Borrar todo y empezar de cero</button></p></div></div></div><div id="rep"></div>`;
+ m.querySelector("#dl").onclick=()=>download(`ud17-19_${(S.alumno.nombre||"alumno").replace(/\s+/g,"_")}.html`,reportDoc(),"text/html");
+ m.querySelector("#pr").onclick=()=>{const w=window.open("","_blank");if(w){w.document.write(reportDoc());w.document.close();setTimeout(()=>w.print(),400)}};
+ m.querySelector("#f").onchange=e=>{const fr=new FileReader();fr.onload=()=>{try{let t=fr.result;const mm=t.match(/<script type="application\/json" id="datos">([\s\S]*?)<\/script>/);const o=JSON.parse(mm?mm[1].replace(/<\\\//g,"</"):t);S=Object.assign(defaults(),o);S.tab="entrega";save();render()}catch(er){m.querySelector("#er").innerHTML=`<div class="msg bad">No se puede leer el archivo.</div>`}};fr.readAsText(e.target.files[0])};
+ m.querySelector("#rs").onclick=()=>confirmBox(m,"¿Borrar todo el trabajo de este navegador?",()=>{S=defaults();S.tab="inicio";save();render()});
+ m.querySelector("#rep").innerHTML=`<div class="card"><h3>Vista previa del informe</h3>${reportBody()}</div>`;}
+function reportBody(){const u=esc(S.pareto.unidad);const pr=paretoCalc(S.pareto);const d=S.doe,dr=doeCalc(d);const sm=S.smed.tareas;
+ const ishTxt=(ish)=>M6.map(mm=>{const cs=(ish.causas[mm[0]]||[]).filter(c=>c.t.trim());return cs.length?`<p><b>${mm[0]}:</b> ${cs.map(c=>`${c.st==="prob"?"★ ":""}${c.st==="desc"?"<s>":""}${esc(c.t)}${c.st==="desc"?"</s>":""}${c.comp?` <i>(comprobar: ${esc(c.comp)})</i>`:""}`).join(" · ")}</p>`:""}).join("");
+ const a=S.caso.autor,r=S.caso.rec;
+ return `<h3>Ishikawa</h3><p><b>Problema:</b> ${esc(S.ish.problema)}</p>${fishSVG(S.ish,900)}${ishTxt(S.ish)}
+ <h3>Caso cruzado</h3><p><b>Caso inventado:</b> ${esc(a.titulo)} · Síntoma: ${esc(a.sintoma)} · Causa real: ${esc(a.causa)}</p>${r?`<p><b>Caso resuelto (grupo ${esc(r.grupo)}):</b> ${esc(r.titulo)} · Pistas usadas: ${S.caso.vistas.length} · Nuestra causa: ${esc(S.caso.hipotesis)} · Causa real: ${S.caso.revelado?esc(r.causa):"sin revelar"} · Acierto: ${esc(S.caso.acierto||"—")}</p>${ishTxt(S.caso.resIsh)}<p><b>Nuestra coevaluación del caso recibido:</b></p>${evalView(S.caso.evalCaso,CRIT_CASO)}`:""}${S.caso.resRec?`<p><b>Resolución de nuestro caso (grupo ${esc(S.caso.resRec.grupoRes||"")}):</b> causa propuesta: ${esc(S.caso.resRec.hipotesis||"")} · pistas pedidas: ${S.caso.resRec.pistas??0}</p><p><b>Cómo valoraron nuestro caso:</b></p>${evalView(S.caso.resRec.eval,CRIT_CASO)}<p><b>Nuestra coevaluación de su resolución:</b></p>${evalView(S.caso.evalRes,CRIT_RES)}`:""}
+ <h3>Pareto · ${esc(S.pareto.titulo)}</h3>${pr.rows.length?`<table><tr><th>Causa</th><th class="n">${u}</th><th class="n">%</th><th class="n">% acum.</th></tr>${pr.rows.map(x=>`<tr><td>${esc(x.c)}</td><td class="n">${fmt(x.v,x.v%1?1:0)}</td><td class="n">${fmt(x.p)}</td><td class="n">${fmt(x.a)}</td></tr>`).join("")}</table>${paretoSVG(S.pareto,pr)}`:"<p>Sin datos.</p>"}${S.pareto.intu&&S.pareto.intu.fijada?`<p><b>Intuición:</b> ${S.pareto.intu.sel.map(esc).join(", ")}</p>`:""}${(S.pareto.conclusion||"").trim()?`<p><b>Conclusión:</b> ${esc(S.pareto.conclusion)}</p>`:""}
+ <h3>SMED · ${esc(S.smed.titulo)}</h3><table><tr><th>Tarea</th><th>Tipo</th><th class="n">Min</th><th>Mejora</th><th class="n">Después</th></tr>${sm.map(t=>`<tr><td>${esc(t.t)}</td><td>${t.tipo==="I"?"Interna":t.tipo==="E"?"Externa":"—"}</td><td class="n">${esc(t.min)}</td><td>${esc(t.mejora)}</td><td class="n">${esc(t.nuevo)}</td></tr>`).join("")}</table>${(S.smed.conclusion||"").trim()?`<p><b>Conclusión:</b> ${esc(S.smed.conclusion)}</p>`:""}
+ <h3>Diseño de experimentos · ${esc(d.titulo||"")}</h3><p>A: ${esc(d.A.n)} (${esc(d.A.lo)} / ${esc(d.A.hi)}) · B: ${esc(d.B.n)} (${esc(d.B.lo)} / ${esc(d.B.hi)}) · Respuesta: ${esc(d.resp)} (${esc(d.unidad)}) · ${d.rep} réplicas</p>
+ <table><tr><th>A</th><th>B</th><th>Datos</th><th class="n">Media</th></tr>${COMB.map(c=>`<tr><td>${esc(c[1]==="alto"?d.A.hi:d.A.lo)}</td><td>${esc(c[2]==="alto"?d.B.hi:d.B.lo)}</td><td>${(dr.vals[c[0]]||[]).map(v=>fmt(v,2)).join(" · ")}</td><td class="n">${fmt(dr.mu[c[0]],2)}</td></tr>`).join("")}</table>${dr.full?`<p>Efecto A: <b>${fmt(dr.A,2)}</b> · Efecto B: <b>${fmt(dr.B,2)}</b> · Interacción: <b>${fmt(dr.AB,2)}</b></p>${doeSVG(d,dr)}`:""}${d.conf&&d.conf.a&&d.conf.b?`<p><b>Confirmación:</b> ${esc(d.conf.a==="hi"?d.A.hi:d.A.lo)} + ${esc(d.conf.b==="hi"?d.B.hi:d.B.lo)} · lanzamientos: ${d.conf.datos.filter(x=>String(x).trim()).map(esc).join(" · ")} · lanzamiento final: ${esc(d.conf.final||"—")}</p>`:""}${(S.doe.conclusion||"").trim()?`<p><b>Conclusión:</b> ${esc(S.doe.conclusion)}</p>`:""}
+ <h3>12 pasos del TPM</h3><ol>${S.tpm.orden.map(id=>{const s=TPM_STEPS.find(x=>x.id===id);return `<li>${esc(s.t)} · <i>${esc(FASES[+S.tpm.fases[id]||0]||"sin fase")}</i></li>`}).join("")}</ol>
+ <h3>Lecciones aprendidas</h3>${S.lecc.map((f,i)=>`<p><b>Lección ${i+1}.</b> ${LF.map(k=>f[k[0]]?`<b>${k[1]}:</b> ${esc(f[k[0]])}`:"").filter(Boolean).join(" · ")}</p>`).join("")}`}
+function reportDoc(){const data=JSON.stringify(Object.assign({},S,{tab:"inicio"})).replace(/<\//g,"<\\/");
+ return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Informe UD17–UD19 · ${esc(S.alumno.nombre)}</title><style>body{font:14px/1.45 Inter,system-ui,Arial,sans-serif;color:#1C2530;max-width:980px;margin:20px auto;padding:0 16px}h1{border-left:8px solid #E57A35;padding-left:12px}h3{color:#B04E17;border-bottom:2px solid #DDD8CE;padding-bottom:4px;margin-top:26px}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border-bottom:1px solid #DDD8CE;padding:5px 7px;text-align:left}th{background:#1C2530;color:#fff}.n{text-align:right}svg{max-width:100%;height:auto}</style></head><body><h1>Herramientas de mejora · UD17–UD19</h1><p><b>Alumno:</b> ${esc(S.alumno.nombre)} · <b>Grupo:</b> ${esc(S.alumno.grupo)} · ${new Date().toLocaleString("es-ES")}</p>${reportBody()}<script type="application/json" id="datos">${data}<\/script></body></html>`}
+
+render();
+window.addEventListener("hashchange",()=>location.reload());
+</script>
+</body>
+</html>
