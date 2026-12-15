@@ -328,34 +328,57 @@ function paretoSVG(p,res){const R=res.rows;if(!R.length)return"";const W=1000,H=
  R.forEach((d,i)=>L.push(`<circle cx="${l+i*cw+cw/2}" cy="${ya(d.a)}" r="4.5" fill="#1F4E7E"/>`));
  L.push(`<line x1="${l}" y1="${H-b}" x2="${W-r}" y2="${H-b}" stroke="#1C2530"/></svg>`);return L.join("")}
 function vPareto(m){const p=S.pareto;
- m.innerHTML=`<div class="card"><h2>Diagrama de Pareto</h2><p class="hint">Escribe las causas y su valor (minutos, horas, euros, nº de averías…). La app las ordena de mayor a menor, dejando «Otros» al final, y calcula el % y el % acumulado.</p>
+ m.innerHTML=`<div class="card"><h2>Diagrama de Pareto</h2><p class="hint">Escribe las causas y su valor (minutos, horas, euros, nº de averías…). Los cálculos los hacéis vosotros: ordenar de mayor a menor («Otros» al final), el total, el % y el % acumulado. La app solo comprueba si están bien y, cuando lo están, dibuja el diagrama.</p>
  <div class="row noprint"><button data-p="envasado">Ejemplo: línea de envasado</button><button data-p="robot" class="acc">Ejercicio 2.5: robot de pintura</button><button data-p="torno">Torno CNC del tema</button><button id="clr" class="ghost">Vaciar</button></div>
  <div class="grid2"><div><label>Título</label><input id="tit" value="${esc(p.titulo)}"></div><div><label>Unidad</label><input id="uni" value="${esc(p.unidad)}" placeholder="min, h, €, nº"></div></div></div>
  <div class="grid2"><div class="card"><h3>1 · Datos</h3><div id="dat"></div><button class="small" id="add">+ Añadir causa</button></div>
  <div class="card"><h3>Antes de calcular: vuestra intuición</h3><div id="intu"></div></div></div>
- <div class="grid2"><div class="card"><h3>2 · Ordenados, % y % acumulado</h3><div id="tab" class="tbl-wrap"></div></div></div>
- <div class="card"><h3>Intuición frente a datos</h3><div id="cmp"></div></div></div>
+ <div class="card"><h3>2 · Vuestros cálculos</h3><div id="tab" class="tbl-wrap"></div></div>
+ <div class="card"><h3>Intuición frente a datos</h3><div id="cmp"></div></div>
  <div class="card"><h3>3 · Diagrama</h3><div id="ch"></div><div id="con"></div></div>${conclCard("pareto",p)}`;
  bindConcl(m,p);
- m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const pr=PARETO_PRESETS[b.dataset.p];S.pareto={titulo:pr.titulo,unidad:pr.unidad,filas:pr.filas.map(f=>[f[0],f[1]]),intu:{sel:[],fijada:false}};save();vPareto(m)});
- m.querySelector("#clr").onclick=()=>{S.pareto={titulo:"",unidad:"min",filas:[["",""]],intu:{sel:[],fijada:false}};save();vPareto(m)};
+ m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const pr=PARETO_PRESETS[b.dataset.p];S.pareto={titulo:pr.titulo,unidad:pr.unidad,filas:pr.filas.map(f=>[f[0],f[1]]),intu:{sel:[],fijada:false},calc:{tot:"",f:{},ok:false}};save();vPareto(m)});
+ m.querySelector("#clr").onclick=()=>{S.pareto={titulo:"",unidad:"min",filas:[["",""]],intu:{sel:[],fijada:false},calc:{tot:"",f:{},ok:false}};save();vPareto(m)};
  m.querySelector("#tit").oninput=e=>{p.titulo=e.target.value;save()};m.querySelector("#uni").oninput=e=>{p.unidad=e.target.value;save();out()};
  const dat=()=>{const d=m.querySelector("#dat");d.innerHTML=p.filas.map((f,i)=>`<div class="row" style="margin-bottom:5px;flex-wrap:nowrap"><input data-i="${i}" data-c="0" value="${esc(f[0])}" placeholder="Causa" style="flex:1;width:auto"><input data-i="${i}" data-c="1" value="${esc(f[1])}" placeholder="Valor" inputmode="decimal" style="width:90px"><button class="small" data-d="${i}">🗑</button></div>`).join("");
-  d.querySelectorAll("input").forEach(inp=>inp.oninput=e=>{p.filas[+inp.dataset.i][+inp.dataset.c]=e.target.value;save();if(!p.intu.fijada&&+inp.dataset.c===0)intu();out()});
+  d.querySelectorAll("input").forEach(inp=>inp.oninput=e=>{p.filas[+inp.dataset.i][+inp.dataset.c]=e.target.value;p.calc.ok=false;save();if(!p.intu.fijada&&+inp.dataset.c===0)intu();out()});
   d.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{p.filas.splice(+b.dataset.d,1);if(!p.filas.length)p.filas.push(["",""]);save();dat();out()})};
  m.querySelector("#add").onclick=()=>{p.filas.push(["",""]);save();dat()};
- p.intu=p.intu||{sel:[],fijada:false};
+ p.intu=p.intu||{sel:[],fijada:false};p.calc=p.calc||{tot:"",f:{},ok:false};p.calc.f=p.calc.f||{};
  const intu=()=>{const el=m.querySelector("#intu"),I=p.intu;const names=p.filas.map(f=>String(f[0]||"").trim()).filter(x=>x&&!/^otr[oa]s?\b/i.test(x));
-  if(I.fijada){el.innerHTML=`<p>Vuestra intuición: <b>${I.sel.map(esc).join(", ")||"sin marcar"}</b></p><p class="hint">Fijada. Ahora mirad los datos ordenados.</p><button class="small ghost" id="ire">Cambiar la intuición</button>`;el.querySelector("#ire").onclick=()=>{I.fijada=false;save();intu();out()};return}
+  if(I.fijada){el.innerHTML=`<p>Vuestra intuición: <b>${I.sel.map(esc).join(", ")||"sin marcar"}</b></p><p class="hint">Fijada. Ahora haced vosotros los cálculos del paso 2.</p><button class="small ghost" id="ire">Cambiar la intuición</button>`;el.querySelector("#ire").onclick=()=>{I.fijada=false;save();intu();out()};return}
   el.innerHTML=`<p class="hint">Sin calcular nada, marcad los 3 elementos que creéis que suman alrededor del 80 %. Después lo comparáis con los datos.</p><div class="row">${names.map(n=>`<button class="small ${I.sel.includes(n)?"on":""}" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><div class="row" style="margin-top:10px"><button class="acc" id="ifx" ${I.sel.length?"":"disabled"}>Fijar la intuición (${I.sel.length}/3)</button></div>`;
   el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const n=b.dataset.n,i=I.sel.indexOf(n);if(i>=0)I.sel.splice(i,1);else if(I.sel.length<3)I.sel.push(n);save();intu()});
   const fx=el.querySelector("#ifx");if(fx)fx.onclick=()=>{I.fijada=true;save();intu();out()}};
- const out=()=>{const res=paretoCalc(p),u=esc(p.unidad||"");
+ const out=()=>{const res=paretoCalc(p),u=esc(p.unidad||""),C=p.calc;
+  const lock=`<p class="hint">Se muestra cuando los cálculos estén comprobados y bien.</p>`;
   if(!p.intu.fijada){["#tab","#ch","#con","#cmp"].forEach(q=>m.querySelector(q).innerHTML=`<p class="hint">Se muestra cuando fijéis vuestra intuición.</p>`);return}
-  {const top=res.rows.filter(r=>!/^otr[oa]s?\b/i.test(r.c)).slice(0,3),vit=top.map(r=>r.c),acc=top.reduce((a,r)=>a+r.p,0),hit=p.intu.sel.filter(x=>vit.includes(x)).length;m.querySelector("#cmp").innerHTML=res.rows.length?`<p>Los 3 que más pesan según los datos: <b>${vit.map(esc).join(", ")}</b> (suman el ${fmt(acc,0)} %)</p><p>Vuestra intuición: <b>${p.intu.sel.map(esc).join(", ")||"sin marcar"}</b></p><div class="msg ${hit===3?"ok":""}">Coincidís en <b>${hit} de 3</b>.</div>`:""}
-  m.querySelector("#tab").innerHTML=res.rows.length?`<table><tr><th>Causa</th><th class="n">${u}</th><th class="n">%</th><th class="n">% acum.</th></tr>${res.rows.map(r=>`<tr style="${r.vit?"background:#FFF4EB":""}"><td>${esc(r.c)}</td><td class="n">${fmt(r.v,r.v%1?1:0)}</td><td class="n">${fmt(r.p)}</td><td class="n"><b>${fmt(r.a)}</b></td></tr>`).join("")}<tr><td><b>Total</b></td><td class="n"><b>${fmt(res.tot,res.tot%1?1:0)}</b></td><td class="n">100</td><td></td></tr></table><p class="hint">% = valor ÷ total × 100 · % acumulado = suma de los % hasta esa fila</p>`:`<p class="hint">Añade datos.</p>`;
-  m.querySelector("#ch").innerHTML=paretoSVG(p,res);
-  const n=res.vital+1,N=res.rows.length;m.querySelector("#con").innerHTML=N?`<div class="msg"><b>Conclusión:</b> ${n} de ${N} causas (${fmt(100*n/N,0)} % de las causas) explican el ${fmt(res.rows[res.vital].a,0)} % del total. ${Math.abs(100*n/N-20)<=12?"Se cumple aproximadamente la regla 80/20.":"No es exactamente 80/20, pero pocas causas concentran la mayor parte."} Las barras naranjas son las causas prioritarias.</div>`:""};
+  const fil=p.filas.map((f,i)=>({i,c:String(f[0]||"").trim(),v:num(f[1])})).filter(r=>r.c&&Number.isFinite(r.v)&&r.v>=0);
+  if(!fil.length){m.querySelector("#tab").innerHTML=`<p class="hint">Añade datos.</p>`;return}
+  const cell=(i,k,ph,w)=>`<input data-ci="${i}" data-ck="${k}" value="${esc((C.f[i]||{})[k]||"")}" placeholder="${ph}" inputmode="decimal" style="width:${w}px">`;
+  const mk=(id)=>`<span id="${id}" class="ok"></span>`;
+  m.querySelector("#tab").innerHTML=`<p class="hint">Sin calculadora de la app: usad papel o la del móvil. <b>Puesto</b>: 1 para el valor más alto, «Otros» siempre el último. <b>%</b> = valor ÷ total × 100. <b>% acumulado</b> = suma de los % desde el puesto 1 hasta ese. Con un decimal basta.</p>
+  <table><tr><th>Causa</th><th class="n">${u}</th><th class="n">Puesto</th><th class="n">%</th><th class="n">% acum.</th></tr>${fil.map(r=>`<tr><td>${esc(r.c)}</td><td class="n">${fmt(r.v,r.v%1?1:0)}</td><td class="n">${cell(r.i,"pos","nº",56)} ${mk("k"+r.i+"pos")}</td><td class="n">${cell(r.i,"p","%",70)} ${mk("k"+r.i+"p")}</td><td class="n">${cell(r.i,"a","%",70)} ${mk("k"+r.i+"a")}</td></tr>`).join("")}
+  <tr><td><b>Total</b></td><td class="n"><input id="ptot" value="${esc(C.tot||"")}" placeholder="total" inputmode="decimal" style="width:80px"> <span id="ktot" class="ok"></span></td><td></td><td></td><td></td></tr></table>
+  <div class="row" style="margin-top:10px"><button class="acc" id="pchk">Comprobar</button></div><div id="pres"></div>`;
+  m.querySelectorAll("[data-ci]").forEach(inp=>inp.oninput=e=>{const i=inp.dataset.ci;C.f[i]=C.f[i]||{};C.f[i][inp.dataset.ck]=e.target.value;C.ok=false;save()});
+  m.querySelector("#ptot").oninput=e=>{C.tot=e.target.value;C.ok=false;save()};
+  const sorted=res.rows,byPos=k=>sorted[k-1];
+  const check=(show)=>{let good=0,n=0;const put=(id,ok,empty)=>{const el=m.querySelector("#"+id);if(!el)return;el.className=ok?"ok":"bad";el.textContent=show?(empty?"?":ok?"✓":"✗"):""};
+   n++;const tv=num(C.tot),tok=Number.isFinite(tv)&&Math.abs(tv-res.tot)<0.01;if(tok)good++;put("ktot",tok,!String(C.tot||"").trim());
+   const ent=fil.map(r=>({r,pos:num((C.f[r.i]||{}).pos)})).filter(x=>Number.isFinite(x.pos));
+   fil.forEach(r=>{const v=C.f[r.i]||{},ro=sorted.find(x=>x.c===r.c&&x.v===r.v)||{};const pos=num(v.pos);
+    const posOk=Number.isInteger(pos)&&pos>=1&&pos<=sorted.length&&byPos(pos)&&byPos(pos).v===r.v&&(/^otr[oa]s?\b/i.test(r.c)?pos===sorted.length:!/^otr[oa]s?\b/i.test(byPos(pos).c))&&ent.filter(x=>x.pos===pos).length===1;
+    const pv=num(v.p),pOk=Number.isFinite(pv)&&Math.abs(pv-ro.p)<=0.6;
+    let aOk=false;if(posOk){const av=num(v.a),real=sorted.slice(0,pos).reduce((s,x)=>s+x.p,0);aOk=Number.isFinite(av)&&Math.abs(av-real)<=1.6}
+    n+=3;good+=posOk+pOk+aOk;put("k"+r.i+"pos",posOk,!String(v.pos||"").trim());put("k"+r.i+"p",pOk,!String(v.p||"").trim());put("k"+r.i+"a",aOk,!String(v.a||"").trim())});
+   return{good,n}};
+  const after=()=>{if(!C.ok){["#ch","#con","#cmp"].forEach(q=>m.querySelector(q).innerHTML=lock);return}
+   const top=res.rows.filter(r=>!/^otr[oa]s?\b/i.test(r.c)).slice(0,3),vit=top.map(r=>r.c),acc=top.reduce((a,r)=>a+r.p,0),hit=p.intu.sel.filter(x=>vit.includes(x)).length;
+   m.querySelector("#cmp").innerHTML=`<p>Los 3 que más pesan según vuestros cálculos: <b>${vit.map(esc).join(", ")}</b> (suman el ${fmt(acc,0)} %)</p><p>Vuestra intuición: <b>${p.intu.sel.map(esc).join(", ")||"sin marcar"}</b></p><div class="msg ${hit===3?"ok":""}">Coincidís en <b>${hit} de 3</b>.</div>`;
+   m.querySelector("#ch").innerHTML=paretoSVG(p,res);m.querySelector("#con").innerHTML=`<p class="hint">Las barras naranjas son las causas que llegan hasta el 80 %. Escribid vosotros la conclusión: ¿se cumple el 80/20? ¿qué atacaríais primero?</p>`};
+  m.querySelector("#pchk").onclick=()=>{const k=check(true);C.ok=k.good===k.n;save();m.querySelector("#pres").innerHTML=`<div class="msg ${C.ok?"ok":"bad"}">${C.ok?"Todo correcto. Ya podéis ver el diagrama y comparar con vuestra intuición.":`Lleváis <b>${k.good} de ${k.n}</b> bien. Revisad las marcas ✗ y las ? (vacías).`}</div>`;after()};
+  if(C.ok)check(true);after()};
  dat();intu();out();}
 
 /* ---------- SMED ---------- */
@@ -467,7 +490,7 @@ function vLecc(m){m.innerHTML=`<div class="card"><h2>Lecciones aprendidas</h2><p
 function checks(){const ic=M6.reduce((s,mm)=>s+(S.ish.causas[mm[0]]||[]).filter(c=>c.t.trim()).length,0),ip=M6.reduce((s,mm)=>s+(S.ish.causas[mm[0]]||[]).filter(c=>c.t.trim()&&c.st==="prob").length,0);
  const pr=paretoCalc(S.pareto).rows.length;const sm=S.smed.tareas.filter(t=>!t.tipo).length;const dr=doeCalc(S.doe);
  return[["Caso cruzado: caso inventado",!!(S.caso.autor.titulo&&S.caso.autor.causa)],["Caso cruzado: caso de otro grupo resuelto",!!S.caso.revelado],["Caso cruzado: coevaluación del caso recibido",evDone(S.caso.evalCaso,CRIT_CASO)],["Caso cruzado: coevaluación de la resolución de vuestro caso",evDone(S.caso.evalRes,CRIT_RES)],
-  ["Pareto: al menos 5 causas",pr>=5],["Pareto: conclusión escrita",!!(S.pareto.conclusion||"").trim()],["SMED: todas las tareas clasificadas",sm===0],["SMED: conclusión escrita",!!(S.smed.conclusion||"").trim()],["Diseño de experimentos: resultados completos",dr.full],["Diseño de experimentos: conclusión escrita",!!(S.doe.conclusion||"").trim()],
+  ["Pareto: al menos 5 causas",pr>=5],["Pareto: cálculos comprobados",!!(S.pareto.calc&&S.pareto.calc.ok)],["Pareto: conclusión escrita",!!(S.pareto.conclusion||"").trim()],["SMED: todas las tareas clasificadas",sm===0],["SMED: conclusión escrita",!!(S.smed.conclusion||"").trim()],["Diseño de experimentos: resultados completos",dr.full],["Diseño de experimentos: conclusión escrita",!!(S.doe.conclusion||"").trim()],
   ["TPM: 12 pasos con fase",Object.values(S.tpm.fases).filter(Boolean).length===12],["Lecciones aprendidas: una ficha completa",S.lecc.some(f=>f.paso&&f.recomendacion)]]}
 function vEntrega(m){const ck=checks();
  m.innerHTML=`<div class="card"><h2>Entrega</h2><div class="grid2"><div>${ck.map(c=>`<div class="check"><span class="${c[1]?"ok":"bad"}">${c[1]?"✓ Hecho":"Falta"}</span> ${esc(c[0])}</div>`).join("")}</div>
